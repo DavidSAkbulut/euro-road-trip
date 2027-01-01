@@ -292,7 +292,7 @@ $('car').onclick=()=>{
 $('route').onclick=()=>car>=3?window.tour():options('Scenery',routes,route,chooseRoute)
 $('help').onclick=()=>{
  options('Sit back and drive',[],0)
- menu.insertAdjacentHTML('beforeend','<a style="color:#ffcb86" target="_blank" rel="noopener" href="CREDITS.md">Model sources and licences ↗</a>')
+ menu.insertAdjacentHTML('beforeend','<a style="color:#ffcb86" target="_blank" rel="noopener" href="https://github.com/DavidSAkbulut/euro-road-trip/blob/main/CREDITS.md">Model sources and licences ↗</a>')
  menu.querySelector('h2').insertAdjacentHTML('afterend','<p>Switch on the autopilot, start the radio and enjoy the view. The road never ends.</p><p>W / ↑　Accelerate<br>S / ↓　Brake; hold at a standstill for reverse<br>A D / ← →　Steer<br>Q / E　Turn left / right at the next junction<br>C　Camera<br>H　Horn<br>M　Driving sounds<br>L　Low beam / off<br>LL　High beam<br>O　Autopilot<br>Space　Pause<br>V　Wipers<br>P　Passenger mode<br>F　Full screen<br>R　Radio<br>N　Next station</p><p>The arrow keys switch to manual driving. Press LIST on the radio to search for stations or add your own music.</p>')
 }
 menu.onclick=e=>{if(e.target===menu)menu.close()}

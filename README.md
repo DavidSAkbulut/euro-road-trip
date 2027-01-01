@@ -4,6 +4,8 @@
 
 A relaxed driving game in the browser: pick a classic car, turn on the radio and cruise through 14 European countries. Drive yourself or let the autopilot do it.
 
+**[Play it in the browser](https://davidsakbulut.github.io/euro-road-trip/)** (WebGL 2; the first start loads about 100 MB)
+
 ![Cockpit of the Citroën 2CV on a road in the Lake District](screenshot.jpg)
 
 ## Features

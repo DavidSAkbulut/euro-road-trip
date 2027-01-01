@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {steady} from './quality.js'
+import {ownBody} from './firstperson.js'
 
 // The five people who can drive. Whatever skeleton a model came with, it is
 // posed through the positions of its joints: seated, hands on the turning wheel.
@@ -289,7 +290,7 @@ export function driverSeat(root,loader){
   const target=clamp(turn*.36,-.38,.38)
   glance+=(target-glance)*(1-Math.exp(-7*dt))
   Head.quaternion.setFromAxisAngle(current.yawAxis,-glance).multiply(current.headRest)
-  if(seen!==own){Head.scale.setScalar(own?1e-4:1);seen=own}
+  if(seen!==own){(current.self??=ownBody(current)).show(own);Head.scale.setScalar(own?1e-4:1);seen=own}
   seat.position.copy(body.position);seat.quaternion.copy(body.quaternion)
  }
  return {choose,update,load,get current(){return wanted},seat}

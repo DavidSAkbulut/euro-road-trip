@@ -67,11 +67,11 @@ export function levels({rain=0,snow=0,water=0,speed=0,inside=0,cover=0,time=0}){
  const v=Math.min(1.5,Math.abs(speed)/110),open=1-cover,near=1-.3*inside
  const gust=.55+.3*Math.sin(time*.43)+.22*Math.sin(time*1.07+1)*Math.sin(time*.19)
  return {
-  rain:.42*rain**.8*open*(1-.5*inside),
-  roof:.55*rain**.8*open*inside,
-  water:.52*water*open*(1-.35*v)*near,
-  snow:.34*Math.max(0,snow-.12)*Math.min(1,v*2.4)*near,
-  wind:(.07+.1*gust*(1+.9*snow+.5*rain)+.2*v*v)*open*near
+  rain:.27*rain**.8*open*(1-.5*inside),
+  roof:.34*rain**.8*open*inside,
+  water:.32*water*open*(1-.35*v)*near,
+  snow:.2*Math.max(0,snow-.12)*Math.min(1,v*2.4)*near,
+  wind:(.02+.03*gust*(1+.9*snow+.5*rain)+.055*v*v)*open*near
  }
 }
 function background(){
@@ -82,7 +82,7 @@ function background(){
  })
 }
 export async function createAmbience(ctx,output,loops=background().catch(allLoops)){
- const voices={},howl=ctx.createBiquadFilter();howl.type='peaking';howl.Q.value=3.2;howl.gain.value=13
+ const voices={},howl=ctx.createBiquadFilter();howl.type='peaking';howl.Q.value=3.2;howl.gain.value=6
  for(const [name,{hz,channels}] of Object.entries(await loops)){
   const buffer=ctx.createBuffer(2,channels[0].length,hz);channels.forEach((c,i)=>buffer.copyToChannel(c,i))
   const node=ctx.createBufferSource(),gain=ctx.createGain();node.buffer=buffer;node.loop=true;gain.gain.value=0

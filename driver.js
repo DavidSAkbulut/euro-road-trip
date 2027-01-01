@@ -70,7 +70,8 @@ export function driverControls(radio,canvas){
    if(Math.hypot(x,y)<4&&!moved)return
    moved=true
    yaw=clamp(drag.yaw-x*3.2/canvas.clientWidth,passenger?1.95:1.42)
-   pitch=clamp(drag.pitch-y*1.65/canvas.clientHeight,.62)
+   // The driver's own chest is not drawn, so the view stops before its edge.
+   pitch=Math.max(passenger?-.62:-.4,clamp(drag.pitch-y*1.65/canvas.clientHeight,.62))
   })
   canvas.addEventListener('lostpointercapture',()=>{drag=null})
   canvas.addEventListener('pointerup',()=>{drag=null})

@@ -106,11 +106,11 @@ const driveSound=(()=>{
   outdoors?.set({rain,snow,water:car>=3?window.waterside||0:0,speed,inside:outside?0:1,cover:car>=3?window.underCover||0:0,time:t})
   set(engine.frequency,(outside?1750:900)+p.timbre*1300+gas*3500,.13)
   set(cabin.frequency,outside?10400:1800,.19)
-  set(road,Math.min(1.45,v)*.147*(1-snow*.4))
-  set(air,.044*Math.min(2,v*v)+(window.region3===0?.014+.007*Math.sin(t*.85):0))
-  set(wet,rain*(1-(car>=3?window.underCover||0:0))*(.032+.046*v));set(pass,car>=3?(window.passBy||0)*.20:0,.085)
+  set(road,Math.min(1.45,v)*.115*(1-snow*.4))
+  set(air,.014*Math.min(2,v*v)+(window.region3===0?.005+.0025*Math.sin(t*.85):0))
+  set(wet,rain*(1-(car>=3?window.underCover||0:0))*(.02+.03*v));set(pass,car>=3?(window.passBy||0)*.13:0,.085)
   set(rubber,Math.max(motion.skid*.105,motion.scrape*.13))
-  set(cityGain.gain,car>=3&&[1,5,6].includes(window.region3)?.12:0,.6)
+  set(cityGain.gain,car>=3&&[1,5,6].includes(window.region3)?.08:0,.6)
  }
  $('sfx').onclick=()=>{
   init();muted=!muted

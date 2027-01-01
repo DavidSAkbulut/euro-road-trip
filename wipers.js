@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {snowfall} from './snowfall.js'
 
 // Working windscreen wipers, wet glass and outdoor rain for the 3D cars.
 // The windscreen is measured from each model's own glass, so the blades follow
@@ -132,16 +133,33 @@ function clearGlass(body,hint,f){
  }
 }
 
+// The lower edge of many screens is curved. Seen from the driver's seat, how far up
+// must the blades rest so that no part of them lies below the glass, inside the car?
+function sillOf(body,hint,f,surface){
+ const panes=[],ray=new T.Raycaster(),eye=new T.Vector3(...f.eye).applyMatrix4(body.matrixWorld),p=new T.Vector3()
+ body.updateWorldMatrix(true,true)
+ body.traverse(o=>{if(o.isMesh&&o.visible&&!o.userData.lamp&&(isGlass(o.material)||hint.material?.test(o.material.name)))panes.push(o)})
+ const covered=(x,s)=>{
+  surface.place(x,s,.01,p).applyMatrix4(body.matrixWorld).sub(eye)
+  ray.far=p.length()+.3;ray.set(eye,p.normalize());return ray.intersectObjects(panes,false).length>0
+ }
+ let sill=0
+ for(const pivot of surface.pivots)for(const k of [0,.15,.3,.5,.7,.95]){
+  const x=pivot+surface.radius*k*Math.cos(FIRST_ANGLE),rest=surface.radius*k*Math.sin(FIRST_ANGLE)
+  for(let s=0;s<.08;s+=.005)if(covered(x,s+rest)){sill=Math.max(sill,s&&s+.012);break}
+ }
+ return sill
+}
 // Geometry helpers on the fitted surface; s is the distance measured up the glass.
-function surfaceOf(f){
+function surfaceOf(f,sill=0){
  const slope=f.c[2],rise=1/Math.hypot(1,slope),height=(f.high-f.low)/rise
  function place(x,s,lift,out){
   const y=f.low+s*rise,zx=2*f.c[1]*x,zy=slope+2*f.c[3]*(y-f.mid),n=1/Math.hypot(zx,zy,1)
   return out.set(x+zx*n*lift,y+zy*n*lift,depthAt(f,x,y)-n*lift)
  }
- const radius=Math.min(height*.93,f.half*.92)
+ const radius=Math.min(height*.93-sill,f.half*.92)
  const pivots=[-f.half*.84,-f.half*.84+Math.max(f.half*.86,radius*.94)]
- return {place,height,radius,pivots,rise}
+ return {place,height,radius,pivots,rise,sill}
 }
 
 // Move the model's own parked wipers into separate meshes, so that they can make
@@ -197,9 +215,10 @@ function splitParked(body,f,lift=.085){
 }
 export function rigWipers(body,id){
  if(body.userData.wipers)return body.userData.wipers
- const hint=hints[id]||{},fit=measure(body,hint),surface=surfaceOf(fit)
- body.userData.wipers={fit,surface,parked:hint.open?[]:splitParked(body,fit,hint.lift)}
+ const hint=hints[id]||{},fit=measure(body,hint),parked=hint.open?[]:splitParked(body,fit,hint.lift)
  if(hint.clear)clearGlass(body,hint,fit)
+ const surface=surfaceOf(fit,hint.open?0:sillOf(body,hint,fit,surfaceOf(fit)))
+ body.userData.wipers={fit,surface,parked}
  return body.userData.wipers
 }
 
@@ -207,14 +226,14 @@ const wetVertex=`
 attribute vec2 sheet;varying vec2 vSheet;
 void main(){vSheet=sheet;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`
 const wetFragment=`
-uniform float uTime,uRain,uPhase,uPeriod,uRadius,uLight,uResting;uniform vec2 uPivots,uSize;
+uniform float uTime,uRain,uSnow,uPhase,uPeriod,uRadius,uLight,uResting,uSill;uniform vec2 uPivots,uSize;
 varying vec2 vSheet;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 // Seconds since a blade last cleaned this point; large where none reaches.
 float dryFor(vec2 p){
  float age=9.;
  for(int i=0;i<2;i++){
-  vec2 d=p-vec2(i==0?uPivots.x:uPivots.y,0.);
+  vec2 d=p-vec2(i==0?uPivots.x:uPivots.y,uSill);
   float r=length(d),a=(atan(d.y,d.x)-${FIRST_ANGLE.toFixed(3)})/${SWEEP.toFixed(3)};
   if(r>uRadius||r<uRadius*.24||a<0.||a>1.)continue;
   float q=acos(1.-2.*a)/6.28318;
@@ -235,14 +254,46 @@ vec2 drops(vec2 p,float cell,float age,float seed){
  float rim=clamp(.5-d.y/max(size,.01)*.5,0.,1.);
  return vec2(body*(.35+.45*rim),shine*body);
 }
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+}
+// Flakes that land on the glass, stick for a moment and melt.
+float landed(vec2 p,float cell,float age,float seed){
+ vec2 id=floor(p/cell),f=fract(p/cell)-.5;
+ float h=hash(id+seed),life=uTime*(.16+.2*h)+h*7.,turn=floor(life),t=fract(life);
+ vec2 jitter=vec2(hash(id+seed+turn*1.9),hash(id+seed+5.7+turn*2.9))-.5;
+ float born=hash(id+seed+2.1+turn),size=(.2+.2*born)*(1.-.6*t*t);
+ vec2 d=f-jitter*.3;
+ float a=atan(d.y,d.x)+h*6.28,arms=.86+.14*cos(a*6.),r=size*(arms+.75*(noise(p*520.+seed)-.5));
+ float visible=step(born*.85+.06,min(1.,age*.6)*(.25+.75*uSnow))*smoothstep(0.,.03,t)*(1.-smoothstep(.55,1.,t));
+ return (1.-smoothstep(r*.55,r,length(d)))*visible;
+}
+// Snow that gathers where no blade reaches, and on the whole pane once they rest.
+float gathered(vec2 p,float age){
+ float rim=min(uSize.x-abs(p.x),min(p.y+.01,uSize.y-p.y)),pile=0.;
+ for(int i=0;i<2;i++){
+  vec2 d=p-vec2(i==0?uPivots.x:uPivots.y,uSill);float over=length(d)-uRadius;
+  if(d.y>.02)pile=max(pile,smoothstep(-.001,.004,over)*(1.-smoothstep(.006,.03,over)));
+ }
+ float grain=noise(p*70.)*.5+noise(p*190.)*.3+noise(p*520.)*.2;
+ float cover=step(8.9,age)*(.12+.5*(1.-smoothstep(.0,.09,rim))+.4*pile);
+ cover=max(cover,.52*smoothstep(1.6,9.,age));
+ return smoothstep(1.-cover,1.18-cover,grain+.12)*uSnow;
+}
 void main(){
  float age=dryFor(vSheet);
  vec2 a=drops(vSheet,.017,age,1.),b=drops(vSheet+.31,.0095,age,17.);
  vec2 m=max(a,b*.8);
  float film=(1.-smoothstep(0.,.35,age))*.05+step(2.,age)*.05;
- vec2 edge=smoothstep(vec2(0.),vec2(.05,.03),vec2(uSize.x-abs(vSheet.x),min(vSheet.y+.03,uSize.y-vSheet.y)));
+ float across=vSheet.x/uSize.x,foot=uSill*1.25*(1.-across*across)-(uSill>0.?0.:.03);
+ vec2 edge=smoothstep(vec2(0.),vec2(.05,uSill>0.?.008:.03),vec2(uSize.x-abs(vSheet.x),min(vSheet.y-foot,uSize.y-vSheet.y)));
  vec3 tone=mix(vec3(.16,.2,.24),vec3(.72,.81,.88),clamp(m.x*.7+m.y,0.,1.))*uLight+m.y*.5*uLight;
- gl_FragColor=vec4(tone,clamp(m.x*.62+m.y*.5+film,0.,.85)*edge.x*edge.y*min(1.,uRain*3.));
+ float water=clamp(m.x*.62+m.y*.5+film,0.,.85)*min(1.,uRain*3.),ice=0.;
+ if(uSnow>.03)ice=clamp(max(max(landed(vSheet,.03,age,3.),landed(vSheet+.17,.017,age,29.)*.85),gathered(vSheet,age)),0.,1.)*.9;
+ vec3 white=vec3(.86,.9,.95)*(.82+.18*noise(vSheet*420.))*uLight;
+ float whole=ice+water*(1.-ice);
+ gl_FragColor=vec4(mix(tone,white,ice/max(whole,.001)),whole*edge.x*edge.y);
  #include <colorspace_fragment>
 }`
 const rainVertex=`
@@ -281,7 +332,7 @@ function lay(mesh,surface,pivot,angle,from,to,width,low,high){
  for(let i=0;i<=SEGMENTS;i++){
   const k=i/SEGMENTS,r=from+(to-from)*k,half=width(k)*.5,[a,b]=[low(k),high(k)]
   ;[[-half,a],[half,a],[half,b],[-half,b]].forEach(([side,lift],j)=>{
-   surface.place(pivot+r*cos-side*sin,r*sin+side*cos,lift,point)
+   surface.place(pivot+r*cos-side*sin,surface.sill+r*sin+side*cos,lift,point)
    position.setXYZ(i*4+j,point.x,point.y,point.z)
   })
  }
@@ -298,7 +349,7 @@ export function windscreen(root){
  })
  const shared={uTime:{value:0},uRain:{value:0},uLight:{value:1}}
  const wet=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:wetVertex,fragmentShader:wetFragment,
-  uniforms:{...shared,uResting:{value:0},uPhase:{value:0},uPeriod:{value:1.4},uRadius:{value:.4},uPivots:{value:new T.Vector2()},uSize:{value:new T.Vector2()}}})
+  uniforms:{...shared,uRain:{value:0},uSnow:{value:0},uResting:{value:0},uSill:{value:0},uPhase:{value:0},uPeriod:{value:1.4},uRadius:{value:.4},uPivots:{value:new T.Vector2()},uSize:{value:new T.Vector2()}}})
  const COLS=24,ROWS=12,sheet=new T.Mesh(new T.PlaneGeometry(1,1,COLS,ROWS),wet)
  sheet.geometry.setAttribute('sheet',new T.BufferAttribute(new Float32Array((COLS+1)*(ROWS+1)*2),2))
  sheet.renderOrder=-1;sheet.frustumCulled=false;group.add(sheet)
@@ -314,6 +365,7 @@ export function windscreen(root){
   uniforms:{...shared,uTravel:{value:0},uSpeed:{value:0}}})
  const downpour=new T.LineSegments(streaks,rainMaterial)
  downpour.frustumCulled=false;downpour.visible=false;root.add(downpour)
+ const snowing=snowfall(root)
  let current=null,phase=0,drawn=-1,resting=0
  function fitSheet({fit,surface}){
   const {position,sheet:coords}=sheet.geometry.attributes,half=fit.half*1.06,top=surface.height*1.06
@@ -322,7 +374,7 @@ export function windscreen(root){
    surface.place(x,s,.002,point);position.setXYZ(n,point.x,point.y,point.z);coords.setXY(n,x,s)
   }
   position.needsUpdate=coords.needsUpdate=true
-  wet.uniforms.uSize.value.set(half,top);wet.uniforms.uRadius.value=surface.radius
+  wet.uniforms.uSize.value.set(half,top);wet.uniforms.uRadius.value=surface.radius;wet.uniforms.uSill.value=surface.sill
   wet.uniforms.uPivots.value.fromArray(surface.pivots)
  }
  function pose(surface){
@@ -331,20 +383,21 @@ export function windscreen(root){
    const pivot=surface.pivots[i]
    lay(blade,surface,pivot,angle,R*.24,R,()=>.008,()=>.003,k=>.012+.004*Math.sin(Math.PI*k))
    lay(arm,surface,pivot,angle,0,R*.62,k=>.011-.004*k,k=>.013+.009*Math.sin(Math.PI*k),k=>.02+.011*Math.sin(Math.PI*k))
-   surface.place(pivot,0,.012,hub.position)
+   surface.place(pivot,surface.sill,.012,hub.position)
   })
  }
  // Call each frame while driving; call with no car to hand the model back.
- return function update(car3d,{dt=0,time=0,rain=0,wiping=rain>.03,boom=1,day=1,travel=0,speed=0}={}){
+ return function update(car3d,{dt=0,time=0,rain=0,snow=0,wiping=rain>.03,boom=1,day=1,travel=0,speed=0}={}){
   if(current&&current!==car3d)for(const o of current.userData.wipers.parked)o.visible=true
   group.visible=!!car3d
   downpour.visible=!!car3d&&boom<.5&&rain>.03
-  if(!car3d){current=null;return}
+  if(!car3d){current=null;snowing(null);return}
   const rig=rigWipers(car3d,car)
+  snowing(car3d,rig.fit,{time,snow,boom,day,travel,speed})
   if(current!==car3d){current=car3d;phase=0;drawn=-1;fitSheet(rig);for(const o of rig.parked)o.visible=false}
   if(rig.fit.open){group.visible=false}
   group.position.copy(car3d.position);group.quaternion.copy(car3d.quaternion)
-  const period=rain>.03?2.5-1.15*Math.min(1,rain):1.6
+  const wetness=Math.max(rain,snow*.4),period=wetness>.03?2.5-1.15*Math.min(1,wetness):1.6
   // When switched off, finish the stroke and rest at the base of the glass.
   if(wiping||phase>0){
    const next=phase+dt/period
@@ -354,8 +407,8 @@ export function windscreen(root){
   resting=phase>0?resting*Math.exp(-dt*2.5):Math.min(9,resting+dt)
   if(phase!==drawn){pose(rig.surface);drawn=phase}
   shared.uTime.value=time;shared.uRain.value=Math.min(1,rain);shared.uLight.value=.2+.8*day
-  wet.uniforms.uPhase.value=phase;wet.uniforms.uResting.value=resting;wet.uniforms.uPeriod.value=period
-  sheet.visible=boom<.15&&rain>.03
+  wet.uniforms.uRain.value=Math.min(1,wetness);wet.uniforms.uSnow.value=Math.min(1,snow);wet.uniforms.uPhase.value=phase;wet.uniforms.uResting.value=resting;wet.uniforms.uPeriod.value=period
+  sheet.visible=boom<.15&&wetness>.03
   rainMaterial.uniforms.uTravel.value=travel%34;rainMaterial.uniforms.uSpeed.value=speed/3.6
  }
 }

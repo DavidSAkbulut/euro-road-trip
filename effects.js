@@ -235,7 +235,8 @@ const snowPines=pines.map(tree=>surface(480,920,g=>{
  g.globalCompositeOperation='destination-out';g.drawImage(tree,0,24)
 }))
 function snowflakes(){
- if(!snow||car>=3&&window.underCover>.5)return
+ // From a seat in a 3D car, snowfall.js lets it snow outside only.
+ if(!snow||car>=3&&(!outside||window.underCover>.5))return
  c.save()
  for(let i=0;i<580*snow;i++){
   const p=(rand(i+6)+t*(.13+rand(i+3)*.25))%1

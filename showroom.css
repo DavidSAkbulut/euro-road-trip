@@ -1,5 +1,5 @@
 #bay{display:none}
-body.inGarage>header,body.inGarage>footer,body.inGarage>#tools,body.inGarage>#touch,body.inGarage>#directions,body.inGarage>#view,body.inGarage>#loading{display:none!important}
+body.inGarage>header,body.inGarage>footer,body.inGarage>#tools,body.inGarage>#touch,body.inGarage>#directions,body.inGarage>#view,body.inGarage>#eyelids,body.inGarage>#loading{display:none!important}
 .inGarage #bay{--acid:#d4fc3e;position:fixed;inset:0;display:block;color:white;background:linear-gradient(180deg,#04070cdf,transparent 35%,transparent 62%,#02060cf5 99%),linear-gradient(90deg,#05090e72,transparent 47%);pointer-events:none;overflow:hidden}
 #bay button,#bay a{pointer-events:auto}
 #bay button{backdrop-filter:none;border-radius:4px;box-shadow:none}

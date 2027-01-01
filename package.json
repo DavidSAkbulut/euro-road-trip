@@ -5,6 +5,6 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node test-crash.mjs && node test-gauges.mjs && node test-horn.mjs && node test-wheels.mjs && node test-engine.mjs && node test-ambience.mjs && node test-people.mjs && node test-quality.mjs && node test-reverse.mjs && node test-alpine.mjs"
+    "test": "node test-crash.mjs && node test-gauges.mjs && node test-horn.mjs && node test-wheels.mjs && node test-engine.mjs && node test-ambience.mjs && node test-people.mjs && node test-eyelids.mjs && node test-quality.mjs && node test-reverse.mjs && node test-alpine.mjs"
   }
 }

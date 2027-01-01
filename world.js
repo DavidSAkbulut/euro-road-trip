@@ -11,6 +11,7 @@ import {panoramaLibrary} from './scenery.js'
 import {instruments} from './instruments.js'
 import {createBay} from './showroom.js'
 import * as T from 'three'
+import {eyelids} from './eyelids.js'
 import {driverSeat,driverPicker,savedDriver} from './people.js'
 import {fetchClassic,releaseClassic} from './garage.js'
 import {rigLamps} from './lamps.js'
@@ -86,7 +87,7 @@ const pools=Array.from({length:3},()=>{
 const gauges=instruments(root)
 const hardware=cockpitHardware(root,renderer,scene,camera)
 const wipers=windscreen(root)
-const driver=driverSeat(root,gltf)
+const driver=driverSeat(root,gltf),gaze=eyelids($('view'))
 window.driverSeat=driver;driverPicker($('drivers'),driver.choose);driver.choose(savedDriver())
 const haze={value:0}
 // Integrate atmospheric density along the eye ray, with a denser layer near the ground.
@@ -955,7 +956,7 @@ function render3(){
   other.visible=abs(wrap(along))>5&&!corner
   if(other.visible)window.passBy=Math.max(window.passBy,1/(1+((along-d)/8)**2))
  }
- boom+=(Number(outside)-boom)*(1-Math.exp(-dt*5))
+ boom=gaze(dt,outside)
  const side=new V(-heading.z,0,heading.x)
  const profile=bodies[index].userData
  let [seatX,seatY,seatZ]=profile.eye||[-.34,index===0?1.09:1.04,-.24]
@@ -1016,7 +1017,7 @@ function render3(){
   if($('place').textContent!==name)$('place').textContent=name
  }
  panorama(p,dt,day);reflection(p)
- wipers(bodies[index],{dt,time:t,rain:rain*(1-bore),wiping:wiperMode===0||wiperMode===1&&rain*(1-bore)>.03,boom,day,travel:dist,speed})
+ wipers(bodies[index],{dt,time:t,rain:rain*(1-bore),snow:snow*(1-bore),wiping:wiperMode===0||wiperMode===1&&Math.max(rain,snow*.4)*(1-bore)>.03,boom,day,travel:dist,speed})
  hardware(bodies[index],boom,scaleFactor,pulse)
  // Bound each static cabin part in its own local frame before submission.
  // Restore immediately so the garage and chase camera share intact models.

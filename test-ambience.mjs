@@ -12,7 +12,10 @@ for(const [name,{channels}] of Object.entries(loops))for(const c of channels){
 }
 const dry=levels({speed:80}),wet=levels({speed:80,rain:1}),shore=levels({speed:80,water:1}),white=levels({speed:80,snow:1})
 assert.ok(dry.rain===0&&dry.roof===0&&dry.water===0&&dry.snow===0&&dry.wind>0,'a dry road has only wind')
-assert.ok(wet.rain>.3&&shore.water>.2&&white.snow>.2&&white.wind>dry.wind)
+assert.ok(wet.rain>.2&&shore.water>.15&&white.snow>.12&&white.wind>dry.wind)
+// Wind stays in the background, in every weather and at every speed.
+for(const speed of [0,50,80,130,180])for(const snow of [0,1])for(let time=0;time<60;time+=3)assert.ok(levels({speed,snow,time}).wind<.2,'quiet wind at '+speed)
+assert.ok(dry.wind<.08&&dry.wind<wet.rain/2)
 assert.equal(levels({snow:1}).snow,0,'a standing car does not crunch')
 // Indoors everything outside is quieter and the rain drums on the roof instead.
 const indoors=levels({speed:80,rain:1,snow:.5,water:1,inside:1}),outdoors=levels({speed:80,rain:1,snow:.5,water:1})

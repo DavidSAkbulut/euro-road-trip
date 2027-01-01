@@ -88,7 +88,7 @@ export async function createV8(ctx,output,loops=background().catch(allLoops)){
    const shares=blend(rpm),pull=Math.sin(Math.min(1,Math.max(0,gas))*Math.PI/2),rest=Math.cos(Math.min(1,Math.max(0,gas))*Math.PI/2)
    for(const v of voices){
     v.node.playbackRate.setTargetAtTime(rpm/v.base,at,.035)
-    v.gain.gain.setTargetAtTime(level*shares[v.i]*(v.gas?pull:rest),at,.05)
+    v.gain.gain.setTargetAtTime(level*shares[v.i]*(v.gas?pull:rest),at,.03)
    }
   }
  }

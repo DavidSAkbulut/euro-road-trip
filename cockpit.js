@@ -1,7 +1,7 @@
 import {driverControls} from './driver.js'
 import {createRadio,PANEL_WIDTH} from './autoradio.js'
 import {consoleFor,furnish} from './consoles.js'
-import {build911} from './cabin.js'
+import {build911,dropPieces} from './cabin.js'
 import {buildMustang} from './mustang.js'
 import * as T from 'three'
 
@@ -27,6 +27,11 @@ export function rigWheel(body,id){
   const q=bone.quaternion.clone()
   body.userData.steer=a=>{bone.quaternion.copy(q);if(id===5)bone.rotateX(a);else bone.rotateZ(-a)}
   return
+ }
+ if(id===11){
+  // The 300 SL came with its sun visor folded down over the road: both visors and their hinges go.
+  const parts=[];body.traverse(o=>{if(o.isMesh&&o.material.name==='300sl_interior')parts.push(o)})
+  for(const o of parts)for(const side of [[-.43,-.1],[.1,.43]])dropPieces(body,o,[side,[1.03,1.2],[-.23,-.024]])
  }
  if(!rims[id]){furnish(body,id);return}
  const [x,y,z,r,tilt,deep=0]=rims[id],centre=new T.Vector3(x,y,z)
@@ -83,7 +88,7 @@ const mounts={
  8:[-.032,1.07,-.272,.138, -.073,1.34,-.185,.173],
  9:[0,.668,-.382,.18, -.04,1.073,-.206,.217],
  10:[.017,.802,-.327,.212, -.128,1.163,-.223,.235],
- 11:[.079,.801,-.188,.207, -.2,1.09,-.06,.2]
+ 11:[.18,.655,-.24,.142, -.2,1.09,-.06,.2] // hung under the dashboard, as dealers did
 }
 // Glass of the mirrors that the models already have: x, y, width, height, roll.
 const mirrors={
@@ -119,6 +124,10 @@ export function cockpitHardware(root,renderer,scene,camera){
   return add(parent,new T.BoxGeometry(w,h,d),mat,x,y,z)
  }
  const unit=createRadio(radio)
+ // The case and the two straps of a radio that hangs below the dashboard.
+ const hanger=new T.Group();radio.add(hanger)
+ box(hanger,black,1.1,.3,.72,0,0,-.4)
+ for(const s of [-1,1])box(hanger,new T.MeshStandardMaterial({color:0xbfc2c5,metalness:.9,roughness:.3}),.05,.2,.12,s*.5,.22,-.1)
  const canvas=renderer.domElement,ray=new T.Raycaster(),uv=new T.Vector2()
  const controls=driverControls(radio,canvas)
  const enabled=()=>dash.visible&&!outside&&car>=3&&!document.body.classList.contains('inGarage')&&!menu.open
@@ -212,7 +221,7 @@ export function cockpitHardware(root,renderer,scene,camera){
    const seat=consoleFor(car,body)
    ;({x,y,z,width:w}=seat.radio);({x:mx,y:my,z:mz,width:mw}=seat.mirror)
   }
-  placeRadio(body,x,y,z,Math.min(w,.18))
+  placeRadio(body,x,y,z,Math.min(w,.18));hanger.visible=car===11
   mirror.position.set(mx,my,mz);mirror.scale.setScalar(mw);mirror.rotation.set(0,-.22,0)
   const own=ownMirror(car,body);frame.visible=!own
   if(own){mirror.position.set(own[0],own[1],own[2]);mirror.scale.set(own[3],own[4]*4,own[3]);mirror.rotation.set(0,0,own[5])}

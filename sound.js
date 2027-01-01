@@ -1,8 +1,8 @@
 // The cars that run on the computed V8 (v8.js), and how deep their voice is.
-const eights={5:.82,9:1,10:.96,25:1.04}
+const eights={5:.82,9:1,10:.96,18:.95,19:1.02,20:.9,24:.92,25:1.04,30:.97,31:.87,32:.93,35:.89}
 // Continuous engine orders and filtered road noise, independent from the radio.
 const driveSound=(()=>{
- let v8=null
+ let v8=null,outdoors=null,gear=0,change=0,engaged=-9
  let ctx,master,cabin,engine,road,air,wet,pass,rubber,city,cityGain,muted=false,active=false
  function bus(parent){
   const node=ctx.createGain();node.gain.value=0;node.connect(parent);return node
@@ -46,6 +46,7 @@ const driveSound=(()=>{
    ['tail',[506,509,512],[1290,2558,6204]]
   ])ids.forEach((id,i)=>recorded('dyno-162'+id,[[.025,0,rpms[i],kind]]).catch(console.warn))
   import('./v8.js').then(m=>m.createV8(ctx,engine)).then(made=>{v8=made}).catch(console.warn)
+  import('./ambience.js').then(m=>m.createAmbience(ctx,cabin)).then(made=>{outdoors=made}).catch(console.warn)
   const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),samples=buffer.getChannelData(0)
   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
   function noise(freq,q,pan){
@@ -92,8 +93,17 @@ const driveSound=(()=>{
    set(node.playbackRate,Math.min(1.67,Math.max(.5,rate)),.044)
    set(gain.gain,weights[kind]*level*(.048+.036*gas)*cut/rms,.068)
   }
+  // Changing gear: the foot leaves the throttle and the V8 falls silent for a moment,
+  // then the clutch bites and it surges on a lower note. Changing down, the driver blips it.
+  const now=ctx.currentTime,shifting=drivetrain.shift>.1
+  if(drivetrain.gear!==gear){change=Math.sign(drivetrain.gear-gear);gear=drivetrain.gear}
+  if(muscle&&shifting)engaged=-1
+  else if(engaged<0){if(engaged===-1&&muscle)clunk(.35+.65*load);engaged=now}
+  const up=shifting&&change>0,pull=up?0:shifting?Math.max(.75,load):load
+  const surge=up?.3:shifting?.8:1+.45*load*Math.exp((engaged-now)/.13)
   // A big V8 hunts a little at idle and gets louder as it turns faster.
-  v8?.set(rpm*(eights[car]??1)*(1+idle*.012*Math.sin(t*2.3)*Math.sin(t*.9)),gas,muscle*(.26+.3*gas)*(.72+.42*Math.min(1,rpm/p.redline))*cut)
+  v8?.set(rpm*(eights[car]??1)*(1+idle*.012*Math.sin(t*2.3)*Math.sin(t*.9)),pull,muscle*(.26+.3*pull)*(.72+.42*Math.min(1,rpm/p.redline))*surge)
+  outdoors?.set({rain,snow,water:car>=3?window.waterside||0:0,speed,inside:outside?0:1,cover:car>=3?window.underCover||0:0,time:t})
   set(engine.frequency,(outside?1750:900)+p.timbre*1300+gas*3500,.13)
   set(cabin.frequency,outside?10400:1800,.19)
   set(road,Math.min(1.45,v)*.147*(1-snow*.4))
@@ -110,6 +120,16 @@ const driveSound=(()=>{
  addEventListener('pointerdown',init,{once:true})
  addEventListener('keydown',init,{once:true,capture:true})
  document.addEventListener('visibilitychange',update)
+ // The gear goes home: a dull knock through the gearbox and a little metal.
+ let knock=null
+ function clunk(strength){
+  if(!knock){
+   knock=ctx.createBuffer(1,Math.floor(.16*ctx.sampleRate),ctx.sampleRate);const out=knock.getChannelData(0)
+   for(let j=0;j<out.length;j++){const u=j/ctx.sampleRate;out[j]=Math.min(1,u*900)*(.8*Math.sin(6.283*(92-130*u)*u)*Math.exp(-u*30)+.16*Math.sin(6.283*640*u)*Math.exp(-u*85)+.14*(Math.random()*2-1)*Math.exp(-u*120))}
+  }
+  const node=ctx.createBufferSource(),gain=ctx.createGain();gain.gain.value=.26*strength
+  node.buffer=knock;node.connect(gain).connect(cabin);node.start()
+ }
  // A damped relay contact, with different attack and release resonances.
  const clicks=[]
  function relay(on){

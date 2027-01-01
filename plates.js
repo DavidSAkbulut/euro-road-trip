@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-// German number plates for the whole garage: D (Düsseldorf), SA and the model year.
+// German number plates for the whole garage: B (Berlin), SA and the model year.
 export const years={0:1955,1:1973,2:1966,3:1975,4:2011,5:1946,6:1959,7:1967,8:1986,9:1969,10:1968,11:1955,12:1957,13:1957,14:1971,15:1974,16:1992,17:1961,18:1975,19:1965,20:1959,21:1970,22:1962,23:1962,24:1977,25:1965,26:1965,27:1962,28:1968,29:1967,30:1963,31:1953,32:1960,33:1971,34:2009,35:1959}
 // [rear, front]: x, y, width, height of the plate that the model already carries, two lines?
 const places={
@@ -31,8 +31,8 @@ function drawn(year,double){
   }
   g.fillStyle='#101010'
  }
- if(double){write('D',230,172,172,110);seals(405,112,74);write('SA '+year,98,362,172,545)}
- else{write('D',122,183,206,118);seals(300,110,86);write('SA',372,183,206,230);write(String(year),640,183,206,366)}
+ if(double){write('B',230,172,172,110);seals(405,112,74);write('SA '+year,98,362,172,545)}
+ else{write('B',122,183,206,118);seals(300,110,86);write('SA',372,183,206,230);write(String(year),640,183,206,366)}
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
  return map
 }

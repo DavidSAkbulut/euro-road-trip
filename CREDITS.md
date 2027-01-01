@@ -62,10 +62,11 @@ The people are not the persons they may resemble, and their authors have nothing
 
 ## Sounds
 
-* The V8 of the Mustangs, the 2010s Camaro and the 1946 saloon is computed in `v8.js`; the three recordings below served as references for its tone.
+* The V8 of the American cars and the 1946 saloon is computed in `v8.js`; the three recordings below served as references for its tone.
 * Ford Mustang V8: [Muscle Car Revving](https://freesound.org/people/FlaxGod/sounds/653226/) by FlaxGod, CC0, and [ford mustang v8 rear 4.wav](https://freesound.org/people/pastori666/sounds/384056/) by pastori666, CC BY 4.0.
 * Idle: [Ford Mustang Engine (1985)](https://freesound.org/people/lmbubec/sounds/119449/) by lmbubec, CC0
 * Engine and exhaust: Chippy569, The Dyno Sessions, Mercedes-Benz 190E-16V, CC0: [162506](https://freesound.org/people/Chippy569/sounds/162506/), [162507](https://freesound.org/people/Chippy569/sounds/162507/), [162509](https://freesound.org/people/Chippy569/sounds/162509/), [162510](https://freesound.org/people/Chippy569/sounds/162510/), [162512](https://freesound.org/people/Chippy569/sounds/162512/), [162513](https://freesound.org/people/Chippy569/sounds/162513/), [162516](https://freesound.org/people/Chippy569/sounds/162516/), [162519](https://freesound.org/people/Chippy569/sounds/162519/), [162522](https://freesound.org/people/Chippy569/sounds/162522/)
+* Rain, snow, water and wind are computed in `ambience.js`.
 * City traffic `sounds/city.mp3`: recordings by tanweraman and storegraphic, [Pixabay Content License](https://pixabay.com/service/license-summary/)
 * Music in `sounds/music/`: short cuts of tracks by mfcc, monume, kulakovka, maksymmalko (two tracks), lnplusmusic and kulishov, Pixabay Content License
 

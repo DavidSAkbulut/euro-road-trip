@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import vm from 'node:vm'
 import {SPEEDS,allLoops,blend} from './v8.js'
 
 // Strength of one frequency in a stretch of sound.
@@ -32,4 +33,11 @@ for(const rpm of [500,650,805,2600,6499,6500,7200]){
 }
 // The recording of a revving engine must not come back as a loop.
 assert.ok(!/mustang-v8|mustang302/.test(readFileSync(new URL('sound.js',import.meta.url),'utf8')))
+// Every American V8 uses it, and only eight-cylinder cars do.
+const read=f=>readFileSync(new URL(f,import.meta.url),'utf8')
+const models=vm.runInNewContext(read('drive.js').match(/^const models=(\[.*\])/m)[1])
+const eights=vm.runInNewContext('('+read('sound.js').match(/^const eights=({.*})/m)[1]+')')
+const cylinders=vm.runInNewContext(read('powertrain.js').split('const drivetrain')[0]+';chassis.map(c=>c.cyl)')
+for(const id in eights)assert.equal(cylinders[id],8,models[id])
+models.forEach((name,id)=>{if(/Mustang|Camaro|Cobra|Cadillac|Ford|Chevrolet|Chrysler/.test(name))assert.ok(id in eights,name)})
 console.log('engine ok')

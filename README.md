@@ -62,7 +62,8 @@ Plain JavaScript and three.js, no build step.
 | `cockpit.js`, `instruments.js`, `clusters.js`, `gauges.js`, `cabin.js`, `mustang.js`, `consoles.js`, `autoradio.js`, `wipers.js` | Cockpit |
 | `people.js` | The drivers: choice, seating and hands on the wheel |
 | `handling.js`, `powertrain.js`, `crash.js`, `sound.js` | Driving, engine, collisions, sound |
-| `v8.js` | The V8 of the Mustangs, computed cylinder by cylinder |
+| `v8.js` | The V8 of the American cars, computed cylinder by cylinder |
+| `ambience.js` | Rain, snow, water and wind outside the car |
 
 Run the tests with `npm test`. They need Node.js 22.15 or newer.
 

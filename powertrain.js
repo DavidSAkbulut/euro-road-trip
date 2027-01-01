@@ -58,7 +58,7 @@ const drivetrain={
   if(motion.reverse){if(this.gear){this.gear=0;this.shift=.24}}
   else if(!this.shift){
    const next=ratios[this.gear+1],prev=ratios[this.gear-1]
-   if(next&&rpm>p.redline*(.48+.46*gas)){this.gear++;this.shift=car===4?.09:.31}
+   if(next&&rpm>p.redline*(.48+.46*gas)){this.gear++;this.shift=car===4?.09:p.cyl===8?.42:.31}
    else if(prev&&rpm<p.redline*(.2+.22*gas)&&prev*kph<p.redline*(.46+.43*gas)){
     this.gear--;this.shift=.24
    }

@@ -889,6 +889,8 @@ function render3(){
   window.laneBounds=[-3.15,3.15]
  }
  window.roadEdge=highway||alpine&&(alpine.bridge||alpine.lake||alpine.pass||alpine.tunnel||alpine.id===7)?'rail':'verge'
+ // Water to be heard beside the road: the sea, a lake, a stream under a bridge.
+ window.waterside=alpine?alpine.coast?1:alpine.lake?.7:alpine.bridge?.35:0:0
  const wreck=auto&&crowd.obstacle(lane)
  if(wreck){
   // Steer around a wreck on the free side, slowly.
@@ -967,7 +969,7 @@ function render3(){
  let inside=new V(seatX,seatY,-seatZ-motion.jolt).applyQuaternion(bodies[index].quaternion).add(bodies[index].position).applyQuaternion(root.quaternion).add(p)
  camera.position.lerpVectors(inside,eye,boom)
  const look=p.clone().addScaledVector(heading,14).addScaledVector(side,(seatX+motion.slip*12)*(1-boom)+motion.slip*2*boom)
- look.y-=(1-boom)*([5,8,10].includes(car)?1.84:.49)
+ look.y-=(1-boom)*([5,8,10].includes(car)?1.84:car===11?1.74:.49)
  look.y+=motion.pitch*10*(1-boom)+.8-1.42*boom+(seatY-1.09)*(1-boom)
  camera.lookAt(look);camera.rotateZ(motion.roll*.46*(1-boom))
  if(passenger)camera.rotateY((rearSeats[car]?.26:1.02)*(1-boom))

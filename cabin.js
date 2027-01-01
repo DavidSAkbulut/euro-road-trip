@@ -51,6 +51,22 @@ export function strip(body,mesh,test){
  }
  if(keep.length<index.length)mesh.geometry.setIndex(keep)
 }
+// Drop the separate pieces of one mesh that lie wholly inside a box of the car.
+export function dropPieces(body,mesh,box){
+ if(!mesh?.geometry.index)return
+ body.updateMatrixWorld(true)
+ const m=body.matrixWorld.clone().invert().multiply(mesh.matrixWorld),pos=mesh.geometry.attributes.position,index=mesh.geometry.index.array
+ const parent=Int32Array.from({length:pos.count},(_,i)=>i),at=new Map(),points=[]
+ const root=i=>{while(parent[i]!==i)i=parent[i]=parent[parent[i]];return i}
+ for(let i=0;i<pos.count;i++){
+  const p=new T.Vector3().fromBufferAttribute(pos,i).applyMatrix4(m),key=p.toArray().map(v=>Math.round(v*5000)).join()
+  points.push(p);if(at.has(key))parent[root(i)]=root(at.get(key));else at.set(key,i)
+ }
+ for(let i=0;i<index.length;i+=3){const a=root(index[i]);parent[root(index[i+1])]=a;parent[root(index[i+2])]=a}
+ const stays=new Set();points.forEach((p,i)=>{if(!within([p],...box))stays.add(root(i))})
+ const keep=[];for(let i=0;i<index.length;i+=3)if(stays.has(root(index[i])))keep.push(index[i],index[i+1],index[i+2])
+ if(keep.length<index.length)mesh.geometry.setIndex(keep)
+}
 export const within=(p,[x0,x1],[y0,y1],[z0,z1])=>p.every(v=>v.x>=x0&&v.x<=x1&&v.y>=y0&&v.y<=y1&&v.z>=z0&&v.z<=z1)
 
 const WHEEL={x:-.34,y:.87,z:-.215,r:.188,tilt:.4}

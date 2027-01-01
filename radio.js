@@ -38,7 +38,6 @@ async function queryRadio(path) {
   $('preset').textContent=String(pos+1).padStart(2,'0')
   $('status').textContent=status
   $('play').textContent=on?'Ⅱ':'▶'
-  $('source').textContent=queue===local?'LIVE':'LOCAL'
   $('radio').style.setProperty('--tune',(3+(pos*13)%94)+'%')
  }
  const ready=directory({countrycode:'TR'}).then(list=>{
@@ -99,10 +98,6 @@ async function queryRadio(path) {
  $('next').onclick=()=>start(pos+1)
  $('prev').onclick=()=>start(pos-1)
  window.tuneRadio=n=>start(n)
- $('source').onclick=()=>{
-  const wasLocal=queue===local
-  stop();queue=wasLocal?stations:local;start(0)
- }
  files.onchange=()=>{
   if(!files.files.length)return
   const n=local.length

@@ -81,6 +81,10 @@ Do not redistribute the Pixabay files on their own. Tyres, rain, wind and passin
 
 `assets/garage/tofas_sahin_1991.glb` is the project's own model. It is built from scratch by `tools/build_sahin.py` from the published dimensions; no third-party geometry is used. The lamp pictures and the lettering come from drawings supplied by the project owner. Names and badges belong to their owners; the project is not affiliated with them.
 
+## Website
+
+`tanitim/` is the project's own website. Its cover pictures (`alpler`, `amalfi`, `fiyort`, `share`) were generated with AI and are not photographs of real cars or places; the other pictures are screenshots of the game. Headlines use [Anton](https://github.com/google/fonts/tree/main/ofl/anton), SIL Open Font License 1.1, see `tanitim/anton-license.txt`.
+
 ## Viktor
 
 Viktor's head uses [Infinite, 3D Head Scan by Lee Perry-Smith / Infinite-Realities](https://www.ir-ltd.net/infinite-3d-head-scan-released/), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The mesh and maps came from the [Three.js r170 examples](https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf/LeePerrySmith). Adaptations include cropping, reshaping, rigging, hair shading, eye detail from the project's Dennis asset and fitting the original uniform and cap.

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-copy="title">Euro Road Trip — Avrupa yollarında özgür sürüş</title>
+<meta data-copy="meta" name="description" content="Klasik otomobilini seç, radyoyu aç ve 14 ülkeden ilham alan rotalarda yolculuğa çık. Euro Road Trip'i tarayıcında ücretsiz oyna.">
+<meta name="theme-color" content="#151613">
+<link rel="canonical" href="https://euroroadtrip.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Euro Road Trip">
+<meta property="og:description" content="Pick a classic car, turn on the radio and cruise through 14 European countries. Free in your browser.">
+<meta property="og:url" content="https://euroroadtrip.pages.dev/">
+<meta property="og:image" content="https://euroroadtrip.pages.dev/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="anton.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script defer src="languages.js"></script>
+<script defer src="site.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="mark" viewBox="0 0 64 42"><path fill="currentColor" d="M0 33 23 5l6 8L39 0l25 33h-8L39 10l-6 8 6 8-16-12L7 33Z"/><path fill="#ffc346" d="M34 22Q1 30 30 34q11 2-17 8h26q16-10-10-12-9-1 5-8Z"/></symbol>
+ <symbol id="triangle" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5 4Q5 1 8 2.5L22 11Q23 12 22 13L8 21.5Q5 23 5 20Z"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="pad" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1 6q.4 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-6Q4 5 7 5Zm-1 5h4M8 8v4m7-1h.1M18 9h.1"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+</svg>
+<main>
+<section class="hero" id="basla" aria-label="Euro Road Trip">
+ <img id="scene" src="alpler.webp" fetchpriority="high" alt="">
+ <header>
+  <a class="brand" href="#basla"><svg aria-hidden="true"><use href="#mark"/></svg><span>EURO ROAD TRIP</span></a>
+  <nav id="links"><a href="#oyun" data-copy="game">Oyun</a><a href="#rotalar" data-copy="routes">Rotalar</a><a href="#garaj" data-copy="garage">Garaj</a><a href="#kontroller" data-copy="controls">Kontroller</a></nav>
+  <label class="locale">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+   <span id="langCode" aria-hidden="true">TR</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+   <select id="lang" data-copy="language" aria-label="Dil seç">
+    <option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option>
+   </select>
+  </label>
+  <a class="headerPlay" data-game href="https://davidsakbulut.github.io/euro-road-trip/"><svg><use href="#pad"/></svg><span data-copy="playNow">Hemen Oyna</span></a>
+  <button id="menu" data-copy="menu" aria-controls="links" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+ </header>
+ <div class="intro">
+  <div class="kicker" data-copy="kicker">Tarayıcıda sürüş simülasyonu</div>
+  <h1>EURO<br><span>ROAD TRIP</span></h1>
+  <p data-copy="intro">Klasik arabanı seç, radyoyu aç ve Avrupa’nın en güzel yollarında kendi hızında yol al.</p>
+  <div class="actions"><a href="https://davidsakbulut.github.io/euro-road-trip/" data-game class="cta"><svg><use href="#triangle"/></svg><span data-copy="play">OYNA</span></a><a class="discover" href="#oyun"><span data-copy="discover">Oyunu keşfet</span><svg><use href="#arrow"/></svg></a></div>
+ </div>
+ <div class="rail">
+  <div class="slider"><button id="prev" data-copy="previous" aria-label="Önceki manzara"><svg><use href="#arrow"/></svg></button><button id="next" data-copy="next" aria-label="Sonraki manzara"><svg><use href="#arrow"/></svg></button>
+  <span id="number">01</span><div class="meter"><i></i></div><span>03</span></div>
+  <div class="place" aria-live="polite"><svg><use href="#pin"/></svg><div><strong id="land">İsviçre Alpleri</strong><small id="vehicle">Ford Mustang</small></div></div>
+ </div>
+</section>
+<section class="block split" id="oyun">
+ <div><div class="kicker" data-copy="about">Oyun hakkında</div><h2 data-copy="road">Yol senin.</h2>
+ <p data-copy="description">Euro Road Trip, bitiş çizgisi olmayan bir yolculuk oyunu. Yağmurda silecekleri çalıştır, bir dağ geçidinde vites sesini dinle ya da otomatik sürüşü açıp arka koltuktan manzarayı izle.</p>
+ <p data-copy="music">Gece gündüze dönerken canlı radyoda yeni bir istasyon bulabilir veya kendi müziğini açabilirsin.</p>
+ <a class="textLink" href="#rotalar"><span data-copy="explore">Rotaları keşfet</span><svg><use href="#arrow"/></svg></a></div>
+ <figure><img data-copy="cockpitAlt" src="screenshot.webp" loading="lazy" alt="Citroën 2CV’nin sürücü koltuğundan yol manzarası"><figcaption data-copy="cockpitCaption">Oyun içinden · Kokpit kamerası</figcaption></figure>
+</section>
+<section id="rotalar" class="block">
+ <div class="kicker" data-copy="distance">14 ülke · Ülke başına 50,4 km</div><h2 data-copy="start">Nereden başlayacaksın?</h2>
+ <p data-copy="routeIntro">Gerçek yerlerden ilham alan üç başlangıç rotasından birini seç. Garajda aracını seçtikten sonra Drive’a bas.</p>
+ <div class="routes">
+ <a href="https://davidsakbulut.github.io/euro-road-trip/?country=CH" data-game><img loading="lazy" alt="" src="alpler.webp"><small data-copy="swiss">İsviçre</small><strong data-copy="passes">Alp geçitleri</strong><span><span data-copy="startHere">Buradan başla</span><svg><use href="#arrow"/></svg></span></a>
+ <a href="https://davidsakbulut.github.io/euro-road-trip/?country=IT" data-game><img loading="lazy" alt="" src="amalfi.webp"><small data-copy="italy">İtalya</small><strong data-copy="coast">Amalfi kıyıları</strong><span><span data-copy="startHere">Buradan başla</span><svg><use href="#arrow"/></svg></span></a>
+ <a href="https://davidsakbulut.github.io/euro-road-trip/?country=NO" data-game><img loading="lazy" alt="" src="fiyort.webp"><small data-copy="norway">Norveç</small><strong data-copy="fjords">Fiyort yolları</strong><span><span data-copy="startHere">Buradan başla</span><svg><use href="#arrow"/></svg></span></a>
+ </div>
+ <details><summary data-copy="all">Tüm ülkeleri gör</summary><p data-copy="countries">İsviçre, Avusturya, Almanya, Fransa, İtalya, Norveç, İngiltere, Belçika, Hollanda, Macaristan, Hırvatistan, Bosna-Hersek, Yunanistan ve Türkiye. Sürüş sırasında rota menüsünden ülke değiştirebilirsin.</p></details>
+</section>
+<section id="garaj" class="block split">
+ <figure><img data-copy="garageAlt" loading="lazy" src="garaj.webp" alt="Euro Road Trip garajında Ferrari 250 GTO"><figcaption data-copy="garageCaption">Oyun içinden · Garaj</figcaption></figure>
+ <div><div class="kicker" data-copy="fleet">34 otomobil · 5 sürücü</div><h2 data-copy="keys">Kontak sende.</h2>
+ <p data-copy="garageIntro">Mustang’in V8 sesinden Citroën 2CV’nin sade kokpitine, her otomobilin kendine özgü bir karakteri var. Garajda aracın etrafında dön, sürücünü seç ve yola çık.</p>
+ <a class="cta" data-game href="https://davidsakbulut.github.io/euro-road-trip/"><span data-copy="enter">Garaja gir</span><svg><use href="#arrow"/></svg></a></div>
+</section>
+<section id="kontroller" class="block split">
+ <div><div class="kicker" data-copy="controls">Kontroller</div><h2 data-copy="first">İlk sürüşün.</h2>
+ <p data-copy="instructions">Oyun otomatik sürüşle başlar. Direksiyona geçmek için yön tuşlarından birine dokun. Kokpitte fareyle sürükleyerek çevrene bak.</p>
+ <a class="cta" href="https://davidsakbulut.github.io/euro-road-trip/" data-game><svg><use href="#triangle"/></svg><span data-copy="playNow">Şimdi oyna</span></a></div>
+ <dl><div><dt data-copy="throttle">Gaz ve fren</dt><dd><kbd>W</kbd> <kbd>S</kbd></dd></div><div><dt data-copy="steer">Direksiyon</dt><dd><kbd>A</kbd> <kbd>D</kbd></dd></div><div><dt data-copy="camera">Kamera değiştir</dt><dd><kbd>C</kbd></dd></div><div><dt data-copy="autopilot">Otomatik sürüş</dt><dd><kbd>O</kbd></dd></div><div><dt data-copy="radio">Radyo kumandası</dt><dd><kbd>B</kbd></dd></div><div><dt data-copy="lights">Kısa ve uzun far</dt><dd><kbd>L</kbd> <kbd>L L</kbd></dd></div></dl>
+</section>
+</main>
+<footer><span>Euro Road Trip · WebGL 2<br><small><span data-copy="note">Kapak görselleri yapay zekâ ile üretildi. Marka adları sahiplerine aittir.</span> <a href="https://github.com/DavidSAkbulut/euro-road-trip/blob/main/CREDITS.md" data-copy="sources">Kaynaklar ve lisanslar</a></small></span><a href="#basla" data-copy="top">Başa dön ↑</a></footer>
+</body></html>

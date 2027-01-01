@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://euroroadtrip.pages.dev/sitemap.xml

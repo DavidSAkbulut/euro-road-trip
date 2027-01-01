@@ -1179,6 +1179,9 @@ async function init(){
  window.showroom=createBay(renderer,bodies,root,window.prepareCar,env,paints)
  const openGarage=window.showroom.open.bind(window.showroom)
  window.showroom.open=id=>{hardware(null,1,scaleFactor);wipers(null);return openGarage(id)}
+ const requestedCountry=new URLSearchParams(location.search).get('country')
+ const startIndex=countries.findIndex(c=>c.code===requestedCountry)
+ if(startIndex>=0)startCountry(startIndex,24)
  window.showroom.open(9)
  warmRoad().catch(err=>console.warn('Road preload',err))
 }

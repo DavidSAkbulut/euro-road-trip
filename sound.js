@@ -1,5 +1,8 @@
+// The cars that run on the computed V8 (v8.js), and how deep their voice is.
+const eights={5:.82,9:1,10:.96,25:1.04}
 // Continuous engine orders and filtered road noise, independent from the radio.
 const driveSound=(()=>{
+ let v8=null
  let ctx,master,cabin,engine,road,air,wet,pass,rubber,city,cityGain,muted=false,active=false
  function bus(parent){
   const node=ctx.createGain();node.gain.value=0;node.connect(parent);return node
@@ -42,9 +45,7 @@ const driveSound=(()=>{
    ['intake',[507,510,513],[1290,2558,6204]],
    ['tail',[506,509,512],[1290,2558,6204]]
   ])ids.forEach((id,i)=>recorded('dyno-162'+id,[[.025,0,rpms[i],kind]]).catch(console.warn))
-  recorded('mustang-idle',[[2.1,17.26,720,'rumble']]).catch(console.warn)
-  recorded('mustang-v8',[[26.9,30.85,880,'idle'],[4.08,5.63,2150,'cruise'],[8.75,9.98,2600,'pull']]).catch(console.warn)
-  recorded('mustang302',[[.018,.725,1870,'bark']]).catch(console.warn)
+  import('./v8.js').then(m=>m.createV8(ctx,engine)).then(made=>{v8=made}).catch(console.warn)
   const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),samples=buffer.getChannelData(0)
   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
   function noise(freq,q,pan){
@@ -74,27 +75,25 @@ const driveSound=(()=>{
   const p=chassis[car]
   const rpm=drivetrain.rpm
   const cut=drivetrain.shift>.07?.58:1
-  const muscle=car===9?1:car===10?.72:car===5?.51:0
+  const muscle=+(car in eights)
   const pitch=[1.11,1.21,.97,1.26,1.32,.82,.94,1.05,.72,1,.91,1.14,.84,1,1.06][car]??1
   const target=rpm*pitch
   const low=1-smooth((target-1180)/1050),high=smooth((target-2850)/2450)
-  const idle=1-smooth((target-980)/920),hard=smooth((target-2600)/2500)
+  const idle=1-smooth((target-980)/920)
   const gas=load*cut
   const weights={
-   coast:(1-gas)*(.84-.57*muscle),
-   intake:(.19+gas*.75)*(.61+p.timbre*.51)*(1-muscle*.67),
-   tail:(.12+gas*.62)*(.52+p.bank*.38)*(1-muscle*.55),
-   rumble:idle*muscle*.84,idle:idle*muscle*.41,cruise:(1-idle)*(1-hard*.6)*muscle*(1-gas*.55),
-   pull:(1-idle)*muscle*(.14+gas*.73),
-   bark:(1-idle)*muscle*gas*(1-hard)*.42
+   coast:(1-gas)*.84*(1-muscle),
+   intake:(.19+gas*.75)*(.61+p.timbre*.51)*(1-muscle),
+   tail:(.12+gas*.62)*(.52+p.bank*.38)*(1-muscle)
   }
   for(const {base,node,gain,rms,kind} of layers){
-   const dyno=kind==='coast'||kind==='intake'||kind==='tail'
-   const level=dyno?Math.sqrt(base<1500?low:base>4000?high:1-low-high):1
+   const level=Math.sqrt(base<1500?low:base>4000?high:1-low-high)
    const rate=target/base
-   set(node.playbackRate,Math.min(dyno?1.67:1.55,Math.max(.5,rate)),.044)
+   set(node.playbackRate,Math.min(1.67,Math.max(.5,rate)),.044)
    set(gain.gain,weights[kind]*level*(.048+.036*gas)*cut/rms,.068)
   }
+  // A big V8 hunts a little at idle and gets louder as it turns faster.
+  v8?.set(rpm*(eights[car]??1)*(1+idle*.012*Math.sin(t*2.3)*Math.sin(t*.9)),gas,muscle*(.26+.3*gas)*(.72+.42*Math.min(1,rpm/p.redline))*cut)
   set(engine.frequency,(outside?1750:900)+p.timbre*1300+gas*3500,.13)
   set(cabin.frequency,outside?10400:1800,.19)
   set(road,Math.min(1.45,v)*.147*(1-snow*.4))

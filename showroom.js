@@ -32,7 +32,10 @@ const fleet=[
  [29,'MG','MGB GT','COUPÉ','MGB GT'],
  [30,'Chevrolet','C10','PICKUP   /   1963','C10 Pickup'],
  [31,'Cadillac','75 Sedan','1953','Caddy 75'],
- [32,'Chrysler','Saratoga','1960','Saratoga']
+ [32,'Chrysler','Saratoga','1960','Saratoga'],
+ [33,'Nissan','Fairlady Z','S30   /   1971','Fairlady Z'],
+ [34,'Mercedes-Benz','SLR','STIRLING MOSS   /   2009','SLR'],
+ [35,'Cadillac','Eldorado','BIARRITZ   /   PINK','Pink Eldorado']
 ]
 export function createBay(renderer,bodies,root,prepare,environment,paints){
  const room=new T.Scene(),lens=new T.PerspectiveCamera(36,1,.04,90)
@@ -196,7 +199,7 @@ export function createBay(renderer,bodies,root,prepare,environment,paints){
  addEventListener('keydown',e=>{
   if(menu.open||!document.body.classList.contains('inGarage')||e.ctrlKey||e.altKey||e.metaKey)return
   e.stopImmediatePropagation()
-  if(e.repeat)return
+  if(e.repeat||e.target.dataset?.driver&&/^(Enter|Space|Tab)$/.test(e.code))return
   if(e.code==='ArrowRight'||e.code==='KeyD')choose(selected+1)
   if(e.code==='ArrowLeft'||e.code==='KeyA')choose(selected-1)
   if(e.code==='Enter'||e.code==='Space'){e.preventDefault();$('launch').click()}

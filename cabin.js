@@ -3,9 +3,9 @@ import * as T from 'three'
 // The 911 model has no cabin: a flat black lid closes it just under the windows, with half a
 // steering wheel standing on it. This takes the lid away and builds the 1975 interior.
 const {PI,sin,cos}=Math
-const std=(color,roughness=.7,metalness=0,extra)=>new T.MeshStandardMaterial({color,roughness,metalness,...extra})
+export const std=(color,roughness=.7,metalness=0,extra)=>new T.MeshStandardMaterial({color,roughness,metalness,...extra})
 
-function canvasMap(size,draw,repeat){
+export function canvasMap(size,draw,repeat){
  const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size)
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(repeat,repeat);map.anisotropy=8
  return map
@@ -17,29 +17,29 @@ function tartan(g,n){
  g.globalAlpha=.1;g.fillStyle='#000';for(let i=-n;i<n;i+=4){g.beginPath();g.moveTo(i,0);g.lineTo(i+n,n);g.lineTo(i+n+1.6,n);g.lineTo(i+1.6,0);g.fill()}
  g.globalAlpha=1
 }
-function grain(base,spread){
+export function grain(base,spread){
  return (g,n)=>{g.fillStyle=base;g.fillRect(0,0,n,n);for(let i=0;i<n*n/9;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,'+spread+')':'rgba(255,255,255,'+spread*.6+')';g.fillRect(Math.random()*n,Math.random()*n,1.5,1.5)}}
 }
 
 // A closed outline in the z–y plane, drawn across the car from x−w/2 to x+w/2, with soft edges.
-function profile(points,w,soft=.02,smooth=true){
+export function profile(points,w,soft=.02,smooth=true){
  const s=new T.Shape()
  if(smooth){const curve=new T.SplineCurve(points.map(p=>new T.Vector2(...p)).concat(new T.Vector2(...points[0])));s.setFromPoints(curve.getPoints(points.length*6))}
  else s.setFromPoints(points.map(p=>new T.Vector2(...p)))
  const geo=new T.ExtrudeGeometry(s,{depth:w-2*soft,bevelEnabled:soft>0,bevelThickness:soft,bevelSize:soft*.7,bevelOffset:-soft*.7,bevelSegments:4,curveSegments:10})
  return geo.translate(0,0,-(w-2*soft)/2).rotateY(-PI/2)
 }
-function sheet(a,b,c,d){
+export function sheet(a,b,c,d){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c,...a,...c,...d],3));geo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));geo.computeVertexNormals()
  return geo
 }
-function rod(from,to,r0,r1=r0,sides=14){
+export function rod(from,to,r0,r1=r0,sides=14){
  const a=new T.Vector3(...from),b=new T.Vector3(...to),geo=new T.CylinderGeometry(r1,r0,a.distanceTo(b),sides)
  return geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize())).translate(...a.add(b).multiplyScalar(.5).toArray())
 }
 
 // Drop triangles of one mesh, tested in car space.
-function strip(body,mesh,test){
+export function strip(body,mesh,test){
  if(!mesh?.geometry.index)return
  body.updateMatrixWorld(true)
  const m=body.matrixWorld.clone().invert().multiply(mesh.matrixWorld),pos=mesh.geometry.attributes.position,index=mesh.geometry.index.array,keep=[]
@@ -51,7 +51,7 @@ function strip(body,mesh,test){
  }
  if(keep.length<index.length)mesh.geometry.setIndex(keep)
 }
-const within=(p,[x0,x1],[y0,y1],[z0,z1])=>p.every(v=>v.x>=x0&&v.x<=x1&&v.y>=y0&&v.y<=y1&&v.z>=z0&&v.z<=z1)
+export const within=(p,[x0,x1],[y0,y1],[z0,z1])=>p.every(v=>v.x>=x0&&v.x<=x1&&v.y>=y0&&v.y<=y1&&v.z>=z0&&v.z<=z1)
 
 const WHEEL={x:-.34,y:.87,z:-.215,r:.188,tilt:.4}
 function steering(kit){
@@ -73,7 +73,7 @@ function steering(kit){
  put(rod([-.03,.004,-.07],[-.165,.03,-.055],.005,.0036),black,mount);put(rod([.03,-.004,-.07],[.165,.012,-.055],.005,.0036),black,mount)
  return {mount,wheel}
 }
-function seat(kit,x,low=false){
+export function seat(kit,x,low=false){
  const g=new T.Group(),{hide,cloth,pad}=kit
  const put=(geo,m,dx=0)=>{const o=new T.Mesh(geo,m);o.position.x=dx;g.add(o)}
  const back=low?[[.235,.42],[.3,.4],[.37,.52],[.42,.7],[.445,.86],[.43,.91],[.395,.9],[.36,.8],[.295,.62],[.235,.5]]:[[.235,.42],[.3,.4],[.37,.55],[.43,.8],[.475,1.04],[.487,1.17],[.455,1.2],[.425,1.16],[.385,1.0],[.3,.72],[.235,.52]]
@@ -144,7 +144,8 @@ const shells={
  14:{skin:[[74.6,75,75.5,75.9,76,75.7,75.4,75],[74,74.6,74.8,75,75,74.4,74,49],[71.4,71.9,72,72.5,72.7,72,72,46]],floor:-.85,hide:'#2b2a29',cloth:'#3a3835',carpet:'#1d1c1c',rear:true},
  23:{skin:[[79,78,77,76,74,71],[80,80,79,78.5,78,74],[79.5,79.5,79.5,79.5,79.3,76]],floor:-.75,hide:'#22314f',cloth:'#2f4673',carpet:'#1b1b1c'},
  27:{skin:[[72,72,72,72,71.9,71.9,71.8,71.8],[71,71,71,70.9,70.9,70.8,70.8,45],[65.5,65.5,65.4,65.4,65.4,65.3,65.3,45]],floor:-.79,hide:'#7c2c22',cloth:'#8f4233',carpet:'#2b2522',rear:true},
- 29:{skin:[[73.5,73.4,73.3,73.3,73.3,73],[61.8,62.3,62.8,63.3,63.7,52],[61.3,61.5,61.7,61.9,62,50]],floor:-.77,hide:'#232221',cloth:'#2e2c2a',carpet:'#1b1a1a'}
+ 29:{skin:[[73.5,73.4,73.3,73.3,73.3,73],[61.8,62.3,62.8,63.3,63.7,52],[61.3,61.5,61.7,61.9,62,50]],floor:-.77,hide:'#232221',cloth:'#2e2c2a',carpet:'#1b1a1a'},
+ 33:{skin:[[72.4,72.6,73,74,76.5,78],[79.5,79.6,79.6,79.6,79.5,64],[75.5,75.6,75.6,75.6,75.5,64]],floor:-.8,hide:'#1d1d1f',cloth:'#2b2b2e',carpet:'#171718',deck:[1.86,.765,.64]}
 }
 // The MGB's side windows are painted on as polished metal: leave those texels out.
 function openWindows(mesh){
@@ -168,6 +169,8 @@ export function fitOut(body,id){
  // The 250 GTO is boxed in by two walls right through the seats.
  if(id===23){const all=[];body.traverse(o=>{if(o.isMesh)all.push(o)});for(const o of all)strip(body,o,(p,n)=>Math.abs(n.x)>.8&&p.every(v=>Math.abs(v.x)>.34&&Math.abs(v.x)<.5&&v.y<.74&&v.y>.18)&&Math.max(...p.map(v=>v.z))-Math.min(...p.map(v=>v.z))>.05)}
  if(id===23){const all=[];body.traverse(o=>{if(o.isMesh)all.push(o)});for(const o of all)strip(body,o,p=>p.every(v=>Math.abs(v.x)>.2&&Math.abs(v.x)<.48&&v.y>.27&&v.y<.95&&v.z>-.05&&v.z<.52))}
+ // The Fairlady is closed at the sills by a lid with two headrests on it.
+ if(id===33)strip(body,body.getObjectByName('Body_Black_0'),(p,n)=>Math.abs(n.y)>.9&&within(p,[-.68,.68],[.74,.78],[-.5,1.87])||within(p,[-.53,.53],[.7,1.09],[.44,.64]))
  if(id===29)openWindows(body.getObjectByName('polySurface33_lambert1_0'))
  const [x,y,back]=body.userData.eye,z=-back,cabin=Object.assign(new T.Group(),{name:'Cabin'}),{skin,floor}=spec,belt=-.245,top=skin[0].map(v=>v-3.6),a=top[2]/100,b=skin[0][2]/100,c=skin[2][2]/100
  const kit={hide:std(0xffffff,.66,0,{map:canvasMap(256,grain(spec.hide,.07),5),side:T.DoubleSide}),cloth:std(0xffffff,.9,0,{map:canvasMap(128,grain(spec.cloth,.12),9)}),pad:std(0x18181a,.75),black:std(0x101012,.42),chrome:std(0xc6c9cd,.25,.9),carpet:std(0xffffff,1,0,{map:canvasMap(128,grain(spec.carpet,.16),6),side:T.DoubleSide})}
@@ -194,6 +197,9 @@ export function fitOut(body,id){
   put(profile([[.44,-.72],[.42,-.5],[.5,-.46],[.8,-.5],[.84,-.72]],2*Math.min(...skin.map(r=>r.at(-1)))/100-.02,.03),kit.hide,0,y,z)
   put(profile([[.72,-.52],[.78,-.52],[.95,-.2],[.94,-.14],[.88,-.14],[.74,-.4]],2*Math.min(skin[0].at(-1)/100,.66)-.06,.03),kit.hide,0,y,z)
  }else put(sheet([-b,y-.2,z+end+.02],[b,y-.2,z+end+.02],[c,fy,z+end-.08],[-c,fy,z+end-.08]),kit.carpet)
+ // The ledge between the dashboard and the windscreen.
+ if(id===33)put(sheet([-.66,.764,z-.66],[-.66,.764,z-.85],[.66,.764,z-.85],[.66,.764,z-.66]),new T.MeshStandardMaterial({color:0x131315,roughness:.9,side:T.DoubleSide}))
+ if(spec.deck){const [far,h,w]=spec.deck,near=z+end+.02;put(sheet([-w,y-.2,near],[-w,h,far],[w,h,far],[w,y-.2,near]),kit.carpet)}
  cabin.traverse(o=>{if(o.isMesh)o.receiveShadow=true});body.add(cabin)
 }
 export function build911(body){

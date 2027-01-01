@@ -18,7 +18,7 @@ const profiles=[
  {file:'bmw_2002ti',length:4.22,angle:-Math.PI/2,eye:[-.34,1.08,.04],rear:[.63,.6,2]},             // id 14  CC-BY Kemal Çolak
  {file:'4x4_toyota_bj',length:4.1,angle:Math.PI,eye:[-.43,1.56,-.48],rear:[.66,.78,2]},              // 15 CC-BY Configcars
  {file:'mazda_rx-7_1992__www.vecarz.com',length:4.3,angle:Math.PI,eye:[-.37,.98,-.26],rear:[.66,.6,2.1]}, // 16 CC-BY vecarz
- {file:'mini_cooper_mk1',length:3.05,angle:0,eye:[.31,1.07,-.2],rear:[.5,.62,1.4]},               // 17 CC-BY Ivan_WSK
+ {file:'mini_cooper_mk1',length:3.05,angle:0,mirror:true,eye:[-.31,1.07,-.2],rear:[.5,.62,1.4]},  // 17 CC-BY Ivan_WSK, mirrored: every car is left-hand drive
  {file:'chevrolet_camaro_1975__hq_3d_model',length:4.95,angle:Math.PI,eye:[-.44,1.04,-.28],rear:[.68,.62,2.3]}, // 18 CC-BY Q.SARDOR
  {file:'shelby_cobra_427',length:3.89,angle:Math.PI,eye:[-.36,.98,-.42],rear:[.6,.52,1.75]},         // 19 CC-BY DRIVER-FIRE
  {file:'cadillac_el_dorado_biarritz__www.vecarz.com',length:5.7,angle:Math.PI,eye:[-.42,1.06,.02],rear:[.78,.6,2.7]}, // 20 CC-BY vecarz
@@ -33,7 +33,10 @@ const profiles=[
  {file:'mgb_gt',length:3.95,angle:Math.PI,eye:[-.33,1.05,-.3],rear:[.58,.58,1.85]},                  // 29 CC-BY Ulysse Mauger
  {file:'low_poly_car_-_chevrolet_c10_pickup_1963',length:4.9,angle:Math.PI,eye:[-.36,1.48,.1],rear:[.66,.7,2.3]}, // 30 CC-BY tedpermana
  {file:'low_poly_car_-_cadillac_75_sedan_1953',length:5.8,angle:Math.PI,eye:[-.39,1.29,.58],rear:[.78,.62,2.7]},   // 31 CC-BY tedpermana
- {file:'low_poly_car_-_chrysler_saratoga_1960',length:5.5,angle:Math.PI,eye:[-.42,1.12,.38],rear:[.74,.6,2.6]}   // 32 CC-BY tedpermana
+ {file:'low_poly_car_-_chrysler_saratoga_1960',length:5.5,angle:Math.PI,eye:[-.42,1.12,.38],rear:[.74,.6,2.6]},   // 32 CC-BY tedpermana
+ {file:'nissan_fairlady-z_devil-z',length:4.12,angle:Math.PI,eye:[-.34,1.0,-.35],rear:[.58,.68,2]},         // 33 CC-BY DRIVER-FIRE
+ {file:'mercedes-benz_slr_mclaren_stirling_moss',length:4.9,angle:0,eye:[-.372,1.1,-.72],rear:[.75,.75,2.3]},  // 34 CC-BY GT Cars: Hyperspeed
+ {file:'cadillac_el_dorado_biarritz',length:5.7,angle:0,eye:[-.42,1.06,.02],rear:[.78,.6,2.7]}              // 35 CC-BY GT Cars
 ]
 const jobs=new Map()
 export const fileOf=id=>profiles[id-5]&&carFile(profiles[id-5].file)
@@ -155,7 +158,7 @@ function buildGeneric(scene,config){
   }
  })
  space.add(scene);space.position.set(-center.x,-bounds.min.y,-center.z)
- shell.add(space);shell.rotation.y=config.angle;shell.scale.setScalar(scale)
+ shell.add(space);shell.rotation.y=config.angle;shell.scale.set(config.mirror?-scale:scale,scale,scale)
  const body=new T.Group();body.add(shell)
  body.userData.eye=config.eye;body.userData.length=config.length;body.userData.bones=[]
  body.updateMatrixWorld(true)

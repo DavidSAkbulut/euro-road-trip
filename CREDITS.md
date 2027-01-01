@@ -11,6 +11,7 @@ All car models come from Sketchfab under [CC BY 4.0](https://creativecommons.org
 * [BMW 2002ti](https://sketchfab.com/3d-models/bmw-2002ti-be22631374fd4cf086be3a6271cb6838) by Kemal Çolak, CC-BY-4.0
 * [Bmw 507](https://sketchfab.com/3d-models/bmw-507-c17bed8eb1324788a322ea5053f3c582) by hsevencg, CC-BY-4.0
 * [Cadillac EL Dorado Biarritz · www.vecarz.com](https://sketchfab.com/3d-models/cadillac-el-dorado-biarritz-wwwvecarzcom-8f9c9f633b94488a877cc1fbe3ef2126) by vecarz, CC-BY-4.0
+* [Cadillac El Dorado Biarritz](https://sketchfab.com/3d-models/cadillac-el-dorado-biarritz-7ca034dcd8454d6ebd7aca4a2d0bab2b) by GT Cars, CC-BY-4.0
 * [Chevrolet Camaro 1975 – HQ 3D Model](https://sketchfab.com/3d-models/chevrolet-camaro-1975-hq-3d-model-c3d7049fdb03417183060d45f14b4ceb) by Q.SARDOR, CC-BY-4.0
 * [Chevrolet Camaro · www.vecarz.com](https://sketchfab.com/3d-models/chevrolet-camaro-wwwvecarzcom-c7ea648fc99940779dbd84d51adaa37e) by vecarz, CC-BY-4.0
 * [Ferrari 250 GTO 1962](https://sketchfab.com/3d-models/ferrari-250-gto-1962-9dc5da1ed66a48b4b9dca4e6a508965f) by Jayakrishnan Marath, CC-BY-4.0
@@ -26,8 +27,10 @@ All car models come from Sketchfab under [CC BY 4.0](https://creativecommons.org
 * [Low Poly Car - Chrysler Saratoga 1960](https://sketchfab.com/3d-models/low-poly-car-chrysler-saratoga-1960-3fa89e6bf78b49aab111af4195efb6fe) by tedpermana, CC-BY-4.0
 * [Mazda RX-7 1992 · www.vecarz.com](https://sketchfab.com/3d-models/mazda-rx-7-1992-wwwvecarzcom-4a7d2c43737e4951bbe8b155aa5d477e) by vecarz, CC-BY-4.0
 * [Mercedes-Benz 300sl Gullwing · www.vecarz.com](https://sketchfab.com/3d-models/mercedes-benz-300sl-gullwing-wwwvecarzcom-65edd5814c9842bb9c769388d13fa27f) by Nic Cheung, CC-BY-4.0
+* [Mercedes-Benz SLR McLaren Stirling Moss](https://sketchfab.com/3d-models/mercedes-benz-slr-mclaren-stirling-moss-29b3136202f64c4cb1479453e69f3ddb) by GT Cars: Hyperspeed, CC-BY-4.0, simplified
 * [MGB GT](https://sketchfab.com/3d-models/mgb-gt-e2b15244d80d405bbbc4fefbc00d36f6) by Ulysse Mauger, CC-BY-4.0
 * [Mini Cooper Mk1](https://sketchfab.com/3d-models/mini-cooper-mk1-0b032262d5a34360ae55390eb23b36f7) by Ivan_WSK, CC-BY-4.0
+* [Nissan Fairlady Z Devil Z](https://sketchfab.com/3d-models/nissan-fairlady-z-devil-z-24c972fba8ec41ee87c47c7e97137de0) by DRIVER-FIRE, CC-BY-4.0
 * [Old Soviet Russian Car](https://sketchfab.com/3d-models/old-soviet-russian-car-4beaecce15ea4647a3b4e838cb51e876) by Serjogasan, CC-BY-4.0
 * [Red Classic Car](https://sketchfab.com/3d-models/red-classic-car-d0e0ecfcacbb450b9d7a630b4ffd05d6) by Serjogasan, CC-BY-4.0
 * [Shelby Cobra 427](https://sketchfab.com/3d-models/shelby-cobra-427-944d9d164d1540ffad3079cf0eca9886) by DRIVER-FIRE, CC-BY-4.0
@@ -36,6 +39,18 @@ All car models come from Sketchfab under [CC BY 4.0](https://creativecommons.org
 * Traffic: [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) by Comrade1280, CC-BY-4.0, simplified and recoloured
 
 The 1946 touring sedan is modelled in code (`saloon.js`).
+
+The cabin of the 1969 Mustang was rebuilt for this game: the racing cage, seats and display were removed and a period interior was added.
+
+## Drivers
+
+The people are not the persons they may resemble, and their authors have nothing to do with this game. All models were reduced, compressed and given a driving pose.
+
+* Adam: [Realistic 3D Male Character - Business Casual](https://sketchfab.com/3d-models/realistic-3d-male-character-business-casual-2f1947be7cee4b859fe53b894e53320f) by Sunny, CC-BY-4.0. The hands of Viktor and Dennis come from the same model, recoloured.
+* Viktor: [Driver Character - T-Pose](https://sketchfab.com/3d-models/driver-character-t-pose-204f5b3b53de4c32900867dafe2b1361) by PropShop, CC-BY-4.0, with a new skeleton and new hands
+* Dennis: [Dennis Posed 004](https://sketchfab.com/3d-models/dennis-posed-004-male-standing-business-model-e211ffd52a96416e89c0cc415a388d61) by Renderpeople, CC-BY-4.0, with a new skeleton, sleeves and hands
+* Carla: [Carla Rigged 001](https://sketchfab.com/3d-models/carla-rigged-001-rigged-3d-business-women-acf520f450d14dd799f98a6fede3edf5) by Renderpeople, CC-BY-4.0
+* Claudia: [Claudia Rigged 002](https://sketchfab.com/3d-models/claudia-rigged-002-3d-rigged-business-women-c659bd0accab47c6bbe390cf822a2b92) by Renderpeople, CC-BY-4.0
 
 ## Scenery and software
 

@@ -39,3 +39,15 @@ body.inGarage>header,body.inGarage>footer,body.inGarage>#tools,body.inGarage>#to
 @media(max-width:680px){#bay .bottom{flex-wrap:wrap;gap:13px}#bay #cars{flex:0 0 100%;gap:6px}#bay #launch{width:100%;min-height:46px}#bay #cars button{padding:7px;font-size:12px}#bay #cars button small{display:none}#bay .controls{bottom:3vh}#bay .tag{letter-spacing:1px}#bay .arrow{top:48%}#bay #bayMessage{top:63%}}
 @media(max-height:520px){#bay .top{margin:3vh 4.3vw}#bay .name{margin-top:1vh}#bay #cars button small,#bay .info{display:none}#bay #launch{min-height:40px}#bay h1{font-size:30px}#bay .bottom{flex-wrap:nowrap}#bay #cars{display:flex;flex:1}#bay #launch{width:auto}#bay #cars button{padding:5px;font-size:9px}#bay #bayMessage{top:77%}}
 @media(max-width:680px){#bay #rotateCars,#bay #oldMode{font-size:10px}#bay .info{gap:7px}#bay #bayCount{font-size:11px}}
+#bay #drivers{position:absolute;right:4.3vw;top:calc(6.6vh + 46px);display:grid;justify-items:end;gap:7px}
+#bay #drivers small{color:var(--acid)}
+#bay #drivers .faces{display:flex;gap:8px}
+#bay #drivers button{width:58px;height:58px;padding:0;border-radius:50%;overflow:hidden;background:#101823c7;border:2px solid #ffffff38;opacity:.72;transition:transform .16s,opacity .16s}
+#bay #drivers button:hover{opacity:1;transform:translateY(-2px)}
+#bay #drivers button:focus-visible{outline:2px solid white;outline-offset:2px}
+#bay #drivers button.selected{border-color:var(--acid);opacity:1;box-shadow:0 0 14px #cffa4059}
+#bay #drivers img{display:block;width:100%;height:100%;object-fit:cover}
+#bay #drivers .who{font:500 13px Arial;color:#d3dadd}
+@media(max-width:850px){#bay #drivers button{width:46px;height:46px}#bay #drivers .faces{gap:6px}}
+@media(max-width:680px){#bay #drivers{top:calc(6.6vh + 38px)}#bay #drivers button{width:38px;height:38px}#bay #drivers small{display:none}#bay .name{margin-top:13vh}}
+@media(max-height:520px){#bay #drivers{top:calc(6vh + 34px);gap:3px}#bay #drivers button{width:36px;height:36px}#bay #drivers small,#bay #drivers .who{display:none}}

@@ -69,8 +69,12 @@ export const clusters={
    for(const x of [-55,45])plate(g,x,16,38,8,1,'#0c0c0c');g.fillStyle='#c81d10';g.fillRect(28,14,9,4);g.fillRect(55,14,7,4)
    ;['0','½','1'].forEach((s,i)=>say(g,s,-69+i*14,8.8,4,'#fbfaf5'));say(g,'−',28,9,5,'#fbfaf5');say(g,'+',62,9,5,'#fbfaf5');say(g,'⛽',-55,24,5,'#fbfaf5');say(g,'V',45,24,4.5,'#fbfaf5')
   },[pointer('speed',sweep({map:citroen}),40,{length:1,start:.62,width:.07,tail:0,hub:0,color:'#e5601a',pivot:[0,24]}),slider('fuel',-69,-41,0,1,16,7,'#ff5a2a'),slider('volt',28,62,10,16,16,7,'#f4f1e6')])]},
- // 1969 John Bowe racer: the digital display in the wheel is the real one.
- 9:{o:[-.327,.847],z:-.071,tilt:.29,wheel:true,gauges:[{x:0,y:0,w:70,h:69,px:512,screen:'race',live:[]}]},
+ // Mustang 1969: two big dials between two small ones, set in the wood of the driver's cove.
+ 9:{o:[-.335,.786],z:-.4815,tilt:0,lamps:[0,-45,.6],gauges:[
+  small(-199,0,40,'fuel',1,FUEL,'FUEL',{font:US}),
+  round(-77,0,51,mph(140,{from:-130,to:130,needle:{color:red,hub:.16}})),
+  round(77,0,51,revs(80,60,{font:US,from:-130,to:130,first:0,needle:{color:red,hub:.16}})),
+  hot(199,0,40,{font:US})]},
  // Camaro 1968: two deep round pods.
  10:{o:[-.451,.846],ray:-.34,lamps:[0,-46,1],gauges:[
   round(-59,0,55,mph(120,{bezel:'black',from:-120,to:120,needle:{color:red,hub:.15}})),
@@ -183,5 +187,13 @@ export const clusters={
    g.fillStyle='#d9dddd';g.beginPath();g.ellipse(0,4,87,62,0,0,7);g.fill();g.fillStyle=f;g.beginPath();g.ellipse(0,4,84,59,0,0,7);g.fill()
    const ink='#9ff6e4',a=sweep({max:120,from:-98,to:98});for(let v=0;v<=120;v+=5){const q=a(v)*Math.PI/180,x=Math.sin(q),y=-Math.cos(q);g.strokeStyle=ink;g.lineWidth=v%10?.7:1.5;g.beginPath();g.moveTo(x*79,18+y*68);g.lineTo(x*(v%10?75:72),18+y*(v%10?64:61));g.stroke();if(v%20===0)say(g,v,x*62,18+y*52,9.5,ink,US)}
    ;[['TEMP',['C','H']],['OIL',['L','H']],['AMPS',['D','C']],['FUEL',['E','F']]].forEach(([n,m],i)=>{const x=-51+i*34;arc(g,x,48,15,-38,38,ink,.9);say(g,m[0],x-11,43,4.5,ink);say(g,m[1],x+11,43,4.5,ink);say(g,n,x,51,4.4,ink,US)});say(g,'MILES PER HOUR',0,-6,4.4,ink,US)
-  },[pointer('mph',sweep({max:120,from:-98,to:98}),56,{width:.035,hub:.06,color:'#ff6a3a',pivot:[0,18]}),...[['temp',40,120],['oil',0,6],['amp',-30,30],['fuel',0,1]].map(([of,min,max],i)=>pointer(of,sweep({min,max,from:-38,to:38}),15,{width:.08,start:.35,tail:0,hub:0,color:'#ff6a3a',pivot:[-51+i*34,48]}))])]}
+  },[pointer('mph',sweep({max:120,from:-98,to:98}),56,{width:.035,hub:.06,color:'#ff6a3a',pivot:[0,18]}),...[['temp',40,120],['oil',0,6],['amp',-30,30],['fuel',0,1]].map(([of,min,max],i)=>pointer(of,sweep({min,max,from:-38,to:38}),15,{width:.08,start:.35,tail:0,hub:0,color:'#ff6a3a',pivot:[-51+i*34,48]}))])]},
+ // Fairlady Z: two big dials in front of the driver, three small ones over the radio.
+ 33:{lamps:[0,-38,.8],gauges:[round(-62,0,50,revs(100,75,{font:DIN,bezel:'black',from:-130,to:120,first:0,words:[['RPM × 100',0,.42,.1]],needle:{color:red,hub:.18}})),round(62,0,50,kmh(260,{font:DIN,bezel:'black',from:-130,to:130,every:40,needle:{color:red,hub:.18}})),
+  ...[['psi',100,['0','50','100'],'OIL',0],['temp',120,TEMP,'WATER',40],['volt',16,['10','13','16'],'VOLT',10]].map(([of,max,marks,name,min],i)=>small(272+i*58,-8,25,of,max,marks,name,{min,bezel:'black',needle:{color:red,length:.78,width:.07}}))]},
+ // SLR Stirling Moss: two dials in the model's own pods.
+ 34:{o:[-.3775,.866],ray:.2,lamps:[0,-34,.7],gauges:[
+  round(-62.5,0,47,kmh(360,{font:DIN,bezel:null,from:-135,to:135,major:30,minor:10,first:0,every:60,size:.16,needle:{color:'#ff6a2b',hub:.2}})),
+  round(62.5,0,47,revs(80,70,{font:DIN,bezel:null,from:-135,to:110,first:0,label:v=>v/10,size:.19,words:[['× 1000',0,.42,.1]],needle:{color:'#ff6a2b',hub:.2}}))]}
 }
+clusters[35]=clusters[20]

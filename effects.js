@@ -1,12 +1,15 @@
 let snow=0
 let passenger=false
-const frontSeatOnly=new Set([4,7,9,11,13,15,16,19,23,28,30]) // no usable back seat
+const frontSeatOnly=new Set([4,7,9,11,13,16,19,23,28,30,33,34])
 let outside=false,beam=1,lastTap=-Infinity,weatherMode=0,rain=.76,nightfall=.68
 let wiperMode=1
 const wiperNames=['On','Auto','Off']
 const weatherNames=['Auto weather','Clear','Rain','Fog','Snow']
 function controls(){
  if(outside||car<3)passenger=false
+ const view=outside?'Outside':passenger?(frontSeatOnly.has(car)?'Front right':'Rear right'):'Driver'
+ $('camera').textContent='C · '+view+' '+(outside?1:passenger?3:2)+'/'+(car>=3?3:2)
+ $('camera').title='C · Change camera | Drag to look around'
  $('weather').textContent=weatherNames[weatherMode]
  $('camera').classList.toggle('active',outside)
  $('wiper').textContent='V · Wipers: '+wiperNames[wiperMode]

@@ -39,17 +39,15 @@ function rest(body,x,y,h,start){
 const stamps={left:'◀',right:'▶',beam:'≡D',brake:'(!)'}
 const lampColors={left:'#3dff6a',right:'#3dff6a',beam:'#4bb4ff',brake:'#ff3b22'}
 function build(id,body){
- const spec=clusters[id],group=new T.Group(),hub=spec.wheel?body.userData.hub:null,rotor=new T.Group(),moving=[],screens=[],odometers=[],faces=[],lamps={}
+ const spec=clusters[id],group=new T.Group(),moving=[],screens=[],odometers=[],faces=[],lamps={}
  let [ox,oy]=spec.o??[0,0],oz=spec.z??0,lean=spec.tilt??.1
  if(!spec.o){const s=consoleFor(id,body).dials;const [up,near]=spec.lift??[0,0];ox=s.x;oy=s.y+up;oz=s.z+near}
  body.updateMatrixWorld(true)
- // A display in the wheel turns with it.
- if(hub){rotor.position.copy(hub.position);group.add(rotor);moving.push(()=>rotor.quaternion.copy(hub.quaternion))}
  const seat=(mesh,gauge,lift=0)=>{
   const k=spec.scale??1,x=ox+gauge.x*MM*k,y=oy-gauge.y*MM*k,fit=gauge.z!==undefined?gauge:spec.ray!==undefined?rest(body,x,y,gauge.h*MM*k,spec.ray):{z:oz+gauge.y*MM*k*Math.sin(lean),tilt:lean}
   const {z,tilt}=fit??{z:spec.ray-.05,tilt:0}
   mesh.position.set(x,y,z+lift);mesh.scale.setScalar(k);mesh.rotation.x=-tilt
-  if(hub){mesh.position.sub(hub.position);rotor.add(mesh)}else group.add(mesh)
+  group.add(mesh)
  }
  for(const gauge of spec.gauges){
   const holder=new T.Group(),{mesh,paint}=picture(gauge.w,gauge.h,gauge.px);mesh.renderOrder=8;holder.add(mesh);faces.push(mesh.material)
@@ -86,7 +84,7 @@ function values(){
  return {speed:motion.kph,mph:motion.kph/1.609344,rpm:motion.needle/100,oil:motion.oil,psi:motion.oil*14.5,temp:motion.temp,heat:motion.temp*1.8+32,
   fuel:motion.fuel,oilLevel:.72,amp:running?6+4*Math.min(1,motion.needle/3000):-6,volt:running?14:12.2,hour:now.getHours()%12+now.getMinutes()/60,minute:now.getMinutes()}
 }
-// The cars with real displays: the 458 and the racing Mustang.
+// The 458 has real displays.
 const kph=()=>Math.round(Math.abs(speed))
 const screens={
  gear:{key:()=>drivetrain.label,draw(g){plate(g,0,0,30,30,4,'#16130a');say(g,drivetrain.label.replace('D',''),0,1,23,'#ffd21f','Arial')}},
@@ -97,11 +95,7 @@ const screens={
  status:{key:()=>[Math.round(motion.temp),motion.oil.toFixed(1),Math.round(motion.fuel*50),(motion.odometer/1000).toFixed(1)].join(),draw(g){
   plate(g,0,0,98,70,3,'#07090c')
   ;[['WATER',Math.round(motion.temp)+' °C',motion.temp/130],['OIL',motion.oil.toFixed(1)+' bar',motion.oil/7],['FUEL',Math.round(motion.fuel*86)+' l',motion.fuel]].forEach(([n,t,k],i)=>{const y=-22+i*17;say(g,n,-32,y,6,'#9fb0bb','Arial');say(g,t,30,y,7,'#fff','Arial');plate(g,0,y+6.5,88,2,1,'#26303a');plate(g,-44+44*k,y+6.5,88*k,2,1,'#ffd21f')})
-  say(g,(motion.odometer/1000).toFixed(1)+' km',0,29,6,'#e9eef2','Arial')}},
- race:{key:()=>[kph(),Math.floor(motion.needle/chassis[car].redline*24),drivetrain.label,Math.round(drivetrain.rpm/50)].join(),draw(g){
-  plate(g,0,0,70,69,4,'#272729');plate(g,0,0,66,63,2,'#0e1719');const n=Math.floor(motion.needle/chassis[car].redline*16)
-  for(let i=0;i<16;i++)plate(g,-29.2+i*3.9,-25,3,7,.5,i>=n?'#263539':i>13?'#ff3e1a':i>10?'#ffbd50':'#a0f4be')
-  say(g,kph(),-10,-2,28,'#fff1cc','Arial');say(g,'km/h',-10,15,6,'#fff1cc','Arial');say(g,drivetrain.label,21,-5,17,'#ffb447','Arial');say(g,Math.round(drivetrain.rpm/50)*50,21,9,8,'#fff1cc','Arial');say(g,'rpm',21,16,5,'#fff1cc','Arial')}}
+  say(g,(motion.odometer/1000).toFixed(1)+' km',0,29,6,'#e9eef2','Arial')}}
 }
 export function instruments(root){
  let set=null,owner=null,stamp=-1

@@ -10,8 +10,9 @@ A relaxed driving game in the browser: pick a classic car, turn on the radio and
 
 ## Features
 
-- 30 cars to walk around in the underground garage, each with its own cockpit, gauges, wipers, mirror and working radio
+- 33 cars to walk around in the underground garage, each with its own cockpit, gauges, wipers, mirror and working radio
 - 14 countries with 50.4 km of road each: Switzerland, Austria, Germany, France, Italy, Norway, England, Belgium, the Netherlands, Hungary, Croatia, Bosnia, Greece and Türkiye. England drives on the left.
+- Five drivers to choose from at the top right of the garage. Their hands turn the wheel, and from the passenger seat you can watch them drive.
 - Villages, tunnels, passes, coasts, windmills and tulip fields. The roads are inspired by real places, not copies of them.
 - Clear weather, rain, fog and snow, day and night
 - Traffic with collision physics, reverse gear, passenger seat
@@ -58,7 +59,8 @@ Plain JavaScript and three.js, no build step.
 | `houses.js`, `landmarks.js`, `woodland.js` | Villages, landmarks, forests |
 | `garage.js`, `showroom.js`, `saloon.js`, `lamps.js`, `plates.js`, `horn.js` | Cars and garage |
 | `quality.js` | Chooses full or light files by connection speed |
-| `cockpit.js`, `instruments.js`, `clusters.js`, `gauges.js`, `cabin.js`, `consoles.js`, `autoradio.js`, `wipers.js` | Cockpit |
+| `cockpit.js`, `instruments.js`, `clusters.js`, `gauges.js`, `cabin.js`, `mustang.js`, `consoles.js`, `autoradio.js`, `wipers.js` | Cockpit |
+| `people.js` | The drivers: choice, seating and hands on the wheel |
 | `handling.js`, `powertrain.js`, `crash.js`, `sound.js` | Driving, engine, collisions, sound |
 
 Run the tests with `npm test`. They need Node.js 22.15 or newer.

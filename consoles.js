@@ -10,7 +10,7 @@ const consoles={
  14:{radio:[.295,.7],dials:[.255,.695],bare:{half:.66,face:.72,base:.9}},
  15:{radio:[.345,.74],dials:[.335,.77]},
  16:{radio:[.235,.51],dials:[.235,.45]},
- 17:{radio:[.375,.77],dials:[.235,.8],dialsX:.03},
+ 17:{radio:[.375,.77],dials:[.235,.8],dialsX:-.03},
  18:{radio:[.26,.54],dials:[.235,.54]},
  19:{radio:[.24,.46],dials:[.215,.46]},
  20:{radio:[.375,.79],dials:[.285,.9]},
@@ -25,7 +25,10 @@ const consoles={
  29:{radio:[.295,.7],dials:[.255,.695],bare:{half:.62,face:.72,base:.88}},
  30:{radio:[.25,.51],dials:[.245,.5]},
  31:{radio:[.28,.67],dials:[.235,.61]},
- 32:{radio:[.265,.59],dials:[.22,.58]}
+ 32:{radio:[.265,.59],dials:[.22,.58]},
+ 33:{radio:[.37,.57],dials:[.31,.555],bare:{half:.62,face:.58,base:.67,drop:.065}},
+ 34:{radio:[.285,.535],radioX:.02,dials:[.234,.6]},
+ 35:{radio:[.375,.79],dials:[.285,.9]}
 }
 const DEFAULT={radio:[.29,.66],dials:[.24,.66]}
 const between=(v,lo,hi)=>Math.min(hi,Math.max(lo,v))
@@ -80,7 +83,7 @@ export function furnish(body,id){
  mount.position.set(x,-.335,-ahead);mount.rotation.x=-.36;mount.add(wheel)
  const column=new T.Mesh(new T.CylinderGeometry(.019,.024,.3,16),bakelite)
  column.rotation.x=Math.PI/2;column.position.z=-.16;mount.add(column)
- cabin.add(dashboard(bare),mount);body.add(cabin)
+ const board=dashboard(bare);board.position.y=-(bare.drop??0);cabin.add(board,mount);body.add(cabin)
  body.userData.wheel={x,y:y-.335,z:-back-ahead,r:.2,tilt:.36,mount}
  body.userData.steer=a=>{wheel.rotation.z=-a}
  fitOut(body,id)

@@ -11,6 +11,7 @@ import {panoramaLibrary} from './scenery.js'
 import {instruments} from './instruments.js'
 import {createBay} from './showroom.js'
 import * as T from 'three'
+import {driverSeat,driverPicker,savedDriver} from './people.js'
 import {fetchClassic,releaseClassic} from './garage.js'
 import {rigLamps} from './lamps.js'
 import {fitPlates} from './plates.js'
@@ -85,6 +86,8 @@ const pools=Array.from({length:3},()=>{
 const gauges=instruments(root)
 const hardware=cockpitHardware(root,renderer,scene,camera)
 const wipers=windscreen(root)
+const driver=driverSeat(root,gltf)
+window.driverSeat=driver;driverPicker($('drivers'),driver.choose);driver.choose(savedDriver())
 const haze={value:0}
 // Integrate atmospheric density along the eye ray, with a denser layer near the ground.
 function heightFog(m){
@@ -347,7 +350,7 @@ function panorama(p,dt,day){
   u.src.value=u.dest.value||env;u.dest.value=next;u.fade.value=u.src.value===env||jumpSky?1:0;jumpSky=false
  }
  u.fade.value=min(1,u.fade.value+dt*(id===7?.18:.32))
- reflectSky(u.dest.value)
+ reflectSky(u.dest.value,t)
  u.gain.value=(.047+(id===7?1.23:.84)*day)*(1-.4*rain)
  u.mist.value.copy(scene.fog.color);u.veil.value=weatherMode===3?.58:.03+rain*.21
 }
@@ -405,7 +408,7 @@ detail(tar,'road',`
  diffuseColor.rgb*=.71+.62*patches;
  diffuseColor.rgb+=edgeDust*vec3(.021,.017,.013);
  diffuseColor.rgb*=.89+wear*.5-tracks*(.19+.23*uRain);
- diffuseColor.rgb*=repair*(1.-seam*.41*clamp(.05/fwidth(lineOffset),0.,1.));
+ diffuseColor.rgb*=repair*(1.-seam*.41*clamp(.05/max(.0001,fwidth(lineOffset)),0.,1.));
  float oldLayer=smoothstep(.22,.38,patches+.27*wear);
  diffuseColor.rgb*=mix(vec3(1.02,1.01,.99),vec3(.82,.84,.86),oldLayer);
  diffuseColor.rgb*=mix(vec3(.84,.87,.9),vec3(1.09,1.08,1.04),smoothstep(.06,.45,patches));
@@ -816,15 +819,15 @@ function reflection(p){
   probe.coordinateSystem=renderer.coordinateSystem
   probe.updateCoordinateSystem();probe.updateMatrixWorld()
  }
- const active=bodies[car-3]
- active.visible=false;shadow.visible=false
+ const active=bodies[car-3],seated=driver.seat.visible
+ active.visible=false;shadow.visible=false;driver.seat.visible=false
  renderer.shadowMap.autoUpdate=false
  probeTarget.texture.mipmapsAutoUpdate=face===5
  renderer.setRenderTarget(probeTarget,face)
  renderer.render(scene,probe.children[face])
  renderer.setRenderTarget(null)
  renderer.shadowMap.autoUpdate=true
- active.visible=true;shadow.visible=true
+ active.visible=true;shadow.visible=true;driver.seat.visible=seated
  if(++face===6){
   probeTarget.texture.needsPMREMUpdate=true
   face=0;probeTime=t
@@ -849,7 +852,17 @@ function clipCabin(camera,body){
  })
  return culled
 }
-const rearSeats={3:[1.08,.87],5:[1.36,1.03],6:[1.14,.91],8:[1.22,.93],10:[1.06,1.01],12:[1.16,.83],14:[1.08,1.02],17:[1.065,.76],18:[1.04,.86],20:[1.07,.72],21:[1.09,.64],22:[1.05,.48],24:[1.13,1.0],25:[1.03,.72],26:[1.075,.72],27:[1.1,.72],29:[.99,.78],31:[1.28,.46],32:[1.1,.46]}
+// In cars with a far wheel the driver leans forward and the camera goes along, in metres.
+const LEAN={11:.17,20:.19,35:.18}
+// Right rear eye points in body coordinates, forward of the rear headrests.
+const rearSeats={
+ 3:[.21,1.14,.86],5:[.35,1.37,1.07],6:[.35,1.19,.96],8:[.29,1.27,.94],
+ 10:[.27,1.09,.97],12:[.27,1.16,.83],14:[.3,1.1,.94],15:[.35,1.68,1.15],
+ 17:[.28,1.08,.72],18:[.27,1.07,.97],20:[.37,1.07,.93],21:[.31,1.13,.91],
+ 22:[.26,1.15,.62],24:[.32,1.15,1.02],25:[.31,1.04,.98],26:[.25,1.05,.65],
+ 27:[.29,1.11,.88],29:[.27,1.04,.81],31:[.32,1.31,.76],32:[.33,1.12,.73],
+ 35:[.37,1.08,.97]
+}
 function render3(){
  if(!loaded||car<3)return false
  adaptQuality()
@@ -895,6 +908,7 @@ function render3(){
  window.snowLevel=alpine?(alpine.pass&&!alpine.region.dry?.68:0):window.region3===3?1:window.region3===4?.36:0
  const index=car-3
  bodies[index].userData.steer?.(turn)
+ driver.update(bodies[index],car,turn,boom<.5&&!passenger)
  const yaw=Math.atan2(-heading.x,-heading.z),pitch=Math.asin(heading.y)
  root.position.copy(p);root.rotation.set(pitch,yaw-motion.slip,0,'YXZ')
  const brake=motion.reverse?keys.has('ArrowUp')||speed>-.5&&!keys.has('ArrowDown'):keys.has('ArrowDown')||speed<4||speed<previousSpeed-3*dt
@@ -945,22 +959,19 @@ function render3(){
  const profile=bodies[index].userData
  let [seatX,seatY,seatZ]=profile.eye||[-.34,index===0?1.09:1.04,-.24]
  if(passenger){
-  const front=frontSeatOnly.has(car)
-  seatX=front?-seatX:seatX<0?.305:-.305
-  if(!front){
-   const seat=rearSeats[car]
-   seatY=seat?.[0]??seatY+.045
-   seatZ=-(seat?.[1]??Math.min(1.13,profile.length*.235))
-  }
- }
+  const rear=rearSeats[car]
+  if(rear){seatX=rear[0];seatY=rear[1];seatZ=-rear[2]}
+  else{seatX=-seatX+.05;seatZ-=car===4?-.13:.02}
+ }else seatZ+=LEAN[car]??0
  let eye=p.clone().addScaledVector(heading,-(W<H?8.3:6.95)-((profile.length||4.4)-4.4)*.68).addScaledVector(side,-motion.slip*2.7)
  eye.y+=2.38+motion.bounce*.42+(seatY-1.09)*.8
  let inside=new V(seatX,seatY,-seatZ-motion.jolt).applyQuaternion(bodies[index].quaternion).add(bodies[index].position).applyQuaternion(root.quaternion).add(p)
  camera.position.lerpVectors(inside,eye,boom)
- const look=p.clone().addScaledVector(heading,14).addScaledVector(side,(seatX+(passenger?1.35:0)+motion.slip*12)*(1-boom)+motion.slip*2*boom)
+ const look=p.clone().addScaledVector(heading,14).addScaledVector(side,(seatX+motion.slip*12)*(1-boom)+motion.slip*2*boom)
  look.y-=(1-boom)*([5,8,10].includes(car)?1.84:.49)
  look.y+=motion.pitch*10*(1-boom)+.8-1.42*boom+(seatY-1.09)*(1-boom)
  camera.lookAt(look);camera.rotateZ(motion.roll*.46*(1-boom))
+ if(passenger)camera.rotateY((rearSeats[car]?.26:1.02)*(1-boom))
  window.freelook=hardware.look(camera,dt,boom)
  gauges(boom,choice,bodies[index],!!pulse)
 

@@ -2,6 +2,7 @@ import {driverControls} from './driver.js'
 import {createRadio,PANEL_WIDTH} from './autoradio.js'
 import {consoleFor,furnish} from './consoles.js'
 import {build911} from './cabin.js'
+import {buildMustang} from './mustang.js'
 import * as T from 'three'
 
 // Driver controls are part of the original meshes in most of these GLBs.
@@ -9,16 +10,18 @@ import * as T from 'three'
 // Centre, radius and lean of each wheel; last, how deep the spokes go if more than usual.
 const rims={
  6:[-.461,.864,.031,.224,.19],7:[-.308,.739,-.154,.162,.18],
- 8:[-.256,.997,-.331,.181,.785],9:[-.327,.795,-.1,.165,.2],10:[-.458,.83,-.226,.187,.477,.115],
+ 8:[-.256,.997,-.331,.181,.785],10:[-.458,.83,-.226,.187,.477,.115],
  11:[-.324,.788,-.159,.224,.176],15:[-.425,1.16,-.155,.285,.51],16:[-.362,.746,-.137,.197,.37],
- 17:[.255,.85,-.39,.172,.85],18:[-.443,.74,-.127,.198,.26],19:[-.345,.761,.073,.206,.38],
+ 17:[-.255,.85,-.39,.172,.85],18:[-.443,.74,-.127,.198,.26],19:[-.345,.761,.073,.206,.38],
  20:[-.4,.81,-.6,.23,.525,.112],21:[-.386,.832,-.645,.187,.52],22:[-.277,.87,-.594,.177,.4],
  24:[-.355,.938,-.559,.193,.52,.085],25:[-.39,.77,-.42,.15,.48,.135],26:[-.223,.82,-.459,.16,.47],
  28:[-.278,.694,-.22,.196,.54],30:[-.364,1.247,-.5,.199,.55],31:[-.394,.992,-.986,.217,.45],
- 32:[-.425,.9,-.875,.178,.26]
+ 32:[-.425,.9,-.875,.178,.26],34:[-.372,.79,.285,.197,.2,.06]
 }
+rims[35]=rims[20] // the same body as the first Eldorado
 export function rigWheel(body,id){
  if(id===3){build911(body);return}
+ if(id===9){buildMustang(body);return}
  const bone=body.getObjectByName('steering_wheel_013')||body.getObjectByName('steering_wheel')
  if(bone){
   const q=bone.quaternion.clone()
@@ -32,7 +35,7 @@ export function rigWheel(body,id){
  body.updateWorldMatrix(true,true)
  const inverse=body.matrixWorld.clone().invert(),v=new T.Vector3()
  body.traverse(o=>{
-  if(!o.isMesh||o.isSkinnedMesh||!o.visible||o.parent.userData.axle||(o.material.transparent&&id!==6&&id!==20))return
+  if(!o.isMesh||o.isSkinnedMesh||!o.visible||o.parent.userData.axle||(o.material.transparent&&id!==6&&id!==20&&id!==35))return
   const g=o.geometry,idx=g.index?.array
   if(!idx)return
   const matrix=inverse.clone().multiply(o.matrixWorld)
@@ -78,7 +81,7 @@ const mounts={
  6:[-.111,.949,-.119,.158, -.031,1.057,-.115,.186],
  7:[.091,.772,-.13,.205, 0,1.088,-.076,.168],
  8:[-.032,1.07,-.272,.138, -.073,1.34,-.185,.173],
- 9:[-.025,.783,-.188,.204, -.04,1.073,-.206,.217],
+ 9:[0,.668,-.382,.18, -.04,1.073,-.206,.217],
  10:[.017,.802,-.327,.212, -.128,1.163,-.223,.235],
  11:[.079,.801,-.188,.207, -.2,1.09,-.06,.2]
 }
@@ -88,6 +91,8 @@ const mirrors={
  16:[0,1.1,.2,.052],17:[.002,1.13,.19,.046],18:[0,1.165,.29,.042],20:[-.005,1.095,.225,.042,-.06],21:[.015,1.18,.185,.046],
  24:[0,1.262,.3,.044],26:[0,1.147,.15,.05],28:[0,1.032,.124,.036]
 }
+mirrors[35]=mirrors[20]
+const OPEN_COCKPIT=34 // the SLR has no windscreen to hang a mirror on
 const probe=new T.Raycaster(),spot=new T.Vector3(),ahead=new T.Vector3(),seats=new WeakMap()
 function ownMirror(id,body){
  if(seats.has(body))return seats.get(body)
@@ -197,7 +202,7 @@ export function cockpitHardware(root,renderer,scene,camera){
    previousBody=body
    // Only show the stand-in mirror when the model has no mirror mesh of its own,
    // otherwise two mirrors overlap (the fixed one often in the wrong spot).
-   mirror.visible=!!ownMirror(car,body)||!bound.some(({mat})=>!/^mirror(Left|Right)$/.test(mat.name))
+   mirror.visible=car!==OPEN_COCKPIT&&(!!ownMirror(car,body)||!bound.some(({mat})=>!/^mirror(Left|Right)$/.test(mat.name)))
   }
   $('radio').hidden=dash.visible
   if(!dash.visible)return

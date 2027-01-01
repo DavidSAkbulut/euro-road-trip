@@ -18,6 +18,8 @@ const hints={
  22:{material:/^ZAZ965$/,atlas:[-.01,.262,-.01,.2015],floor:.88,clear:true,visor:[.08,1.15,-.55,.41,1.245,-.535],c:[-.72,.15,.66,0],mid:1.113,low:.94,high:1.28,half:.48},
  29:{material:/^lambert1$/,floor:.93,clear:true,merged:true}
 }
+// The Stirling Moss has only two small wind deflectors: nothing to wipe.
+hints[34]={open:true,c:[.1,0,.5,0],mid:.95,low:.9,high:1,half:.6}
 // Used when a model has no separate glass mesh to measure.
 const fallback=eye=>({c:[eye[2]-.8,.25,1.1,0],mid:eye[1]+.06,low:eye[1]-.17,high:eye[1]+.27,half:.6})
 const isGlass=m=>m&&!Array.isArray(m)&&(m.transparent||/windshield|windscreen|glass/i.test(m.name||''))
@@ -196,7 +198,7 @@ function splitParked(body,f,lift=.085){
 export function rigWipers(body,id){
  if(body.userData.wipers)return body.userData.wipers
  const hint=hints[id]||{},fit=measure(body,hint),surface=surfaceOf(fit)
- body.userData.wipers={fit,surface,parked:splitParked(body,fit,hint.lift)}
+ body.userData.wipers={fit,surface,parked:hint.open?[]:splitParked(body,fit,hint.lift)}
  if(hint.clear)clearGlass(body,hint,fit)
  return body.userData.wipers
 }
@@ -340,6 +342,7 @@ export function windscreen(root){
   if(!car3d){current=null;return}
   const rig=rigWipers(car3d,car)
   if(current!==car3d){current=car3d;phase=0;drawn=-1;fitSheet(rig);for(const o of rig.parked)o.visible=false}
+  if(rig.fit.open){group.visible=false}
   group.position.copy(car3d.position);group.quaternion.copy(car3d.quaternion)
   const period=rain>.03?2.5-1.15*Math.min(1,rain):1.6
   // When switched off, finish the stroke and rest at the base of the glass.

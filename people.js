@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {steady} from './quality.js'
 import {ownBody} from './firstperson.js'
+import {expressions} from './expressions.js'
+import {groomAdam} from './groom.js'
 
 // The five people who can drive. Whatever skeleton a model came with, it is
 // posed through the positions of its joints: seated, hands on the turning wheel.
@@ -73,12 +75,38 @@ function fitClothes(mesh,id){
  }
 }
 
+// Bake local contact shading once from the rest mesh. Creases around the
+// eyelids, ears and lips otherwise disappear under the cabin's fill light.
+function faceShading(mesh){
+ const geo=mesh.geometry,{position:p,normal:n}=geo.attributes,idx=geo.index
+ if(!idx||!n||geo.attributes.color)return
+ const sum=new Float32Array(p.count),count=new Uint16Array(p.count)
+ const d=V(),a=V(),normal=V()
+ for(let i=0;i<idx.count;i+=3){
+  for(let j=0;j<3;j++){
+   const v=idx.getX(i+j),u=idx.getX(i+(j+1)%3)
+   d.fromBufferAttribute(p,u).sub(a.fromBufferAttribute(p,v)).normalize()
+   sum[v]+=d.dot(normal.fromBufferAttribute(n,v));count[v]++
+   sum[u]-=d.dot(normal.fromBufferAttribute(n,u));count[u]++
+  }
+ }
+ const colors=new Uint8Array(3*p.count)
+ for(let i=0;i<p.count;i++){
+  const crease=clamp(sum[i]/(count[i]||1),0,.38)
+  const brim=mesh.material.name==='ViktorPortrait'?T.MathUtils.smoothstep(p.getY(i),1.623,1.683)*.31:0
+  colors.fill(Math.round(255*(1-crease*.59)*(1-brim)),3*i,3*i+3)
+ }
+ geo.setAttribute('color',new T.BufferAttribute(colors,3,true))
+ mesh.material.vertexColors=true
+}
+
 function rig(scene,person){
  const root=new T.Group(),bone={};root.add(scene)
  scene.updateMatrixWorld(true)
  scene.traverse(o=>{
   if(o.isMesh){
    if(o.isSkinnedMesh)fitClothes(o,person.id)
+   if(/ViktorPortrait|Wolf3D_Skin|^Suit$|rp_carla|rp_claudia/i.test(o.material.name))faceShading(o)
    if(person.id==='officer'&&o.material.name==='Skin'){
     o.material.color.setRGB(.34,.16,.105)
     o.material.roughness=.74
@@ -254,7 +282,14 @@ export function driverSeat(root,loader){
  const load=id=>{
   if(!ready.has(id)){
    const person=people.find(p=>p.id===id)
-   ready.set(id,steady(()=>loader.loadAsync('./assets/people/'+id+'.glb')).then(({scene})=>Object.assign(rig(scene,person),{size:person.height/1.78})).catch(error=>{ready.delete(id);throw error}))
+   ready.set(id,steady(()=>loader.loadAsync('./assets/people/'+id+'.glb')).then(async({scene})=>{
+    const strands=id==='adam'?groomAdam(scene):null
+    const r=rig(scene,person)
+    r.strands=strands
+    r.size=person.height/1.78
+    try{r.expression=await expressions(scene,id)}catch(e){console.warn('Using original face',e)}
+    return r
+   }).catch(error=>{ready.delete(id);throw error}))
   }
   return ready.get(id)
  }
@@ -287,10 +322,12 @@ export function driverSeat(root,loader){
   // Keep following the bend even when the steering input has stopped changing.
   const {Head}=current.bone,now=performance.now(),dt=Math.min(.1,(now-stamp)/1000)
   stamp=now
+  if(!own)current.expression?.(dt,turn)
   const target=clamp(turn*.36,-.38,.38)
   glance+=(target-glance)*(1-Math.exp(-7*dt))
   Head.quaternion.setFromAxisAngle(current.yawAxis,-glance).multiply(current.headRest)
   if(seen!==own){(current.self??=ownBody(current)).show(own);Head.scale.setScalar(own?1e-4:1);seen=own}
+  if(current.strands)current.strands.visible=!own
   seat.position.copy(body.position);seat.quaternion.copy(body.quaternion)
  }
  return {choose,update,load,get current(){return wanted},seat}

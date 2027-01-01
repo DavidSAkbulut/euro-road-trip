@@ -49,6 +49,7 @@ The people are not the persons they may resemble, and their authors have nothing
 * Adam: [Realistic 3D Male Character - Business Casual](https://sketchfab.com/3d-models/realistic-3d-male-character-business-casual-2f1947be7cee4b859fe53b894e53320f) by Sunny, CC-BY-4.0. The hands of Viktor and Dennis come from the same model, recoloured.
 * Viktor: [Driver Character - T-Pose](https://sketchfab.com/3d-models/driver-character-t-pose-204f5b3b53de4c32900867dafe2b1361) by PropShop, CC-BY-4.0, with a new skeleton and new hands
 * Dennis: [Dennis Posed 004](https://sketchfab.com/3d-models/dennis-posed-004-male-standing-business-model-e211ffd52a96416e89c0cc415a388d61) by Renderpeople, CC-BY-4.0, with a new skeleton, sleeves and hands
+* The face pictures `*-face.webp` and `adam-natural.webp` are baked from these same models; the area around Adam's eyes comes from Dennis.
 * Carla: [Carla Rigged 001](https://sketchfab.com/3d-models/carla-rigged-001-rigged-3d-business-women-acf520f450d14dd799f98a6fede3edf5) by Renderpeople, CC-BY-4.0
 * Claudia: [Claudia Rigged 002](https://sketchfab.com/3d-models/claudia-rigged-002-3d-rigged-business-women-c659bd0accab47c6bbe390cf822a2b92) by Renderpeople, CC-BY-4.0
 
@@ -79,3 +80,7 @@ Do not redistribute the Pixabay files on their own. Tyres, rain, wind and passin
 ## Tofaş Şahin
 
 `assets/garage/tofas_sahin_1991.glb` is the project's own model. It is built from scratch by `tools/build_sahin.py` from the published dimensions; no third-party geometry is used. The lamp pictures and the lettering come from drawings supplied by the project owner. Names and badges belong to their owners; the project is not affiliated with them.
+
+## Viktor
+
+Viktor's head uses [Infinite, 3D Head Scan by Lee Perry-Smith / Infinite-Realities](https://www.ir-ltd.net/infinite-3d-head-scan-released/), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The mesh and maps came from the [Three.js r170 examples](https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf/LeePerrySmith). Adaptations include cropping, reshaping, rigging, hair shading, eye detail from the project's Dennis asset and fitting the original uniform and cap.

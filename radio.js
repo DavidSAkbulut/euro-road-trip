@@ -32,14 +32,48 @@ async function queryRadio(path) {
   }
   return out
  }
+ // A non-modal remote also works when the dashboard is out of reach.
+ const remote=document.createElement('section'),toggle=document.createElement('button')
+ remote.id='radioRemote';remote.hidden=true;remote.setAttribute('aria-label','Radio controls')
+ remote.innerHTML=`<div><output aria-live="polite"></output><button aria-label="Close radio controls">×</button></div>
+ <div><button data-action="prev" title="Previous station (J)" aria-label="Previous station">◀</button>
+ <button data-action="play" title="Radio on / off (R)" aria-label="Radio on / off">▶</button>
+ <button data-action="next" title="Next station (N)" aria-label="Next station">▶▏</button>
+ <button data-action="live">LIST</button><input type="range" min="0" max="100" aria-label="Radio volume" title="Volume (− / +)"></div>`
+ toggle.textContent='B · Radio';toggle.setAttribute('aria-controls',remote.id)
+ $('tools').append(toggle);document.body.append(remote)
+ function reveal(show){
+  remote.hidden=!show;toggle.setAttribute('aria-expanded',String(show))
+ }
+ reveal(false)
+ toggle.onclick=()=>reveal(remote.hidden)
+ remote.querySelector('button').onclick=()=>reveal(false)
+ for(const b of remote.querySelectorAll('[data-action]'))b.onclick=()=>$(b.dataset.action).click()
+ const level=remote.querySelector('input')
+ function volume(value){
+  $('volume').value=value;$('volume').oninput()
+ }
+ level.oninput=()=>volume(level.value)
+ addEventListener('keydown',e=>{
+  if(menu.open||e.altKey||e.ctrlKey||e.metaKey||document.body.classList.contains('inGarage'))return
+  if(e.code==='Escape')reveal(false)
+  if(e.code==='KeyB'&&!e.repeat)toggle.click()
+  if(e.code==='KeyJ'&&!e.repeat)$('prev').click()
+  if(['Minus','Equal','NumpadAdd','NumpadSubtract'].includes(e.code)){
+   e.preventDefault();volume(+level.value+(['Minus','NumpadSubtract'].includes(e.code)?-5:5))
+  }
+ })
  function display(status){
   $('channel').textContent=queue[pos]?.name||'Road Trip Radio'
   $('station').title=$('channel').textContent+' · Choose a station'
   $('preset').textContent=String(pos+1).padStart(2,'0')
   $('status').textContent=status
   $('play').textContent=on?'Ⅱ':'▶'
+  remote.querySelector('output').textContent=$('channel').textContent+' · '+status
+  remote.querySelector('[data-action="play"]').textContent=$('play').textContent
   $('radio').style.setProperty('--tune',(3+(pos*13)%94)+'%')
  }
+ display('OFF')
  const ready=directory({countrycode:'TR'}).then(list=>{
   if(list.length)stations.push(...list)
   if(queue===stations&&!on)display(list.length?'READY':'OFFLINE')
@@ -92,7 +126,10 @@ async function queryRadio(path) {
   })
  }
  addEventListener('online',()=>{if(on&&queue!==local)start(pos)})
- $('volume').oninput=()=>music.volume=$('volume').value/100
+ $('volume').oninput=()=>{
+  level.value=$('volume').value;music.volume=level.value/100
+  level.title='Volume '+level.value+'% (− / +)'
+ }
  $('volume').oninput()
  $('play').onclick=()=>on?stop():start(pos,0,true)
  $('next').onclick=()=>start(pos+1)

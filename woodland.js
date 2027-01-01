@@ -14,6 +14,7 @@ export function createTreeBelt(scene,loader){
   shader.vertexShader='attribute vec2 tile;\n'+shader.vertexShader.replace('#include <uv_vertex>',`
    #include <uv_vertex>
    vMapUv=tile+uv*.492+.004;
+   vColor.rgb*=mix(vec3(.32,.38,.32),vec3(.76,.84,.71),smoothstep(.0,.8,uv.y));
   `)
  }
  const grass=new T.InstancedMesh(tuft,leaves,768)
@@ -91,7 +92,7 @@ export function createTreeBelt(scene,loader){
   const w=h*(tile===3?2.45:1.75)*(.94+.33*r)
   tree.position.copy(p)
   tree.scale.set(w,h,1)
-  color.setRGB(.67+r*.23,.78+r*.14,.74+r*.25).multiplyScalar(tile===1?.59:tile===3?.67:.83)
+  color.setRGB(.63+r*.2,.75+r*.15,.66+r*.22).multiplyScalar(tile===1?.58:tile===3?.65:.77)
   for(const a of [-.61,.61]){
    const i=grass.count++
    tree.rotation.y=angle+a;tree.updateMatrix()

@@ -35,3 +35,12 @@ footer #radio.mounted{left:0;top:0;right:auto;bottom:auto;transform-origin:top l
 
 /* The cockpit radio sits behind the footer: only its controls may take clicks. */
 footer{pointer-events:none}footer>*{pointer-events:auto}
+#radioRemote{position:fixed;z-index:8;top:max(110px,21vh);left:3%;width:min(310px,94vw);padding:10px 12px 13px;border:1px solid #aa9d86;border-radius:12px;background:linear-gradient(#49453f,#151412 10%,#24211e 94%,#635f56);box-shadow:0 6px 24px #0007;color:#ffe1a0}
+#radioRemote[hidden],.inGarage #radioRemote{display:none!important}
+#radioRemote div{display:flex;align-items:center;gap:6px}
+#radioRemote output{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px monospace;letter-spacing:.4px}
+#radioRemote button{height:34px;min-width:36px;padding:0 8px;font:bold 12px Arial;color:#2b231c;background:linear-gradient(#fff6e2,#b6ad98);border:0;border-radius:5px}
+#radioRemote button:active{transform:translateY(1px)}
+#radioRemote div:first-child button{background:none;color:#eee;font-size:19px}
+#radioRemote input{display:block;min-width:50px;width:100%;margin:0;accent-color:#ffc674}
+#tools button[aria-expanded=true]{color:#ffdc9e;border-color:#ffc674}

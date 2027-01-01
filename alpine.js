@@ -78,14 +78,16 @@ const ribbon=new T.MeshStandardMaterial({color:0x9ca5a5,metalness:.48,roughness:
 const panes=new T.MeshStandardMaterial({color:0x354956,metalness:.42,roughness:.18})
 const lake=new T.MeshStandardMaterial({color:0x244e52,roughness:.27,metalness:.1,side:T.DoubleSide})
 const reflection={value:null}
+const lakeTime={value:0}
 lake.onBeforeCompile=shader=>{
  shader.uniforms.alpineSky=reflection
+ shader.uniforms.lakeTime=lakeTime
  shader.vertexShader='varying vec3 lakeWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlakeWorld=position;')
- shader.fragmentShader='varying vec3 lakeWorld; uniform sampler2D alpineSky;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ shader.fragmentShader='varying vec3 lakeWorld; uniform sampler2D alpineSky; uniform float lakeTime;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
   vec3 reflected=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
   vec2 q=lakeWorld.xz;
   float swell=sin(dot(q,vec2(.17,.48)))+.39*sin(dot(q,vec2(.53,-.37)));
-  float ripples=.006*sin(dot(q,vec2(1.06,2.4))+swell*3.)+.004*sin(dot(q,vec2(-.43,5.1))+swell);
+  float ripples=.006*sin(dot(q,vec2(1.06,2.4))+swell*3.+lakeTime*1.1)+.004*sin(dot(q,vec2(-.43,5.1))+swell-lakeTime*1.7);
   reflected.x+=.004*swell;
   reflected.y+=ripples;
   vec2 st=vec2(atan(reflected.z,reflected.x)*.15915494+.5,asin(clamp(reflected.y,-1.,1.))*.31830988+.5);
@@ -94,7 +96,7 @@ lake.onBeforeCompile=shader=>{
   outgoingLight=mix(outgoingLight,mountain*vec3(.51,.68,.73),.25+.62*edge);
   #include <opaque_fragment>`)
 }
-export function reflectSky(texture){reflection.value=texture}
+export function reflectSky(texture,time=0){reflection.value=texture;lakeTime.value=time}
 export function buildAlps(options){for(const _ of streamAlps(options)){} }
 export function* streamAlps({start,block,at,instance,box,cube,field,rock,snowMat,light,lettering,facades,roof,gable,sea,walls,tufts}){
  const s=stage(-start-1),n=s.n

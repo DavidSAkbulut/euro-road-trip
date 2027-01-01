@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Euro Road Trip</title><link rel="stylesheet" href="immersive.css"><link rel="icon" type="image/png" href="icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171820;color:#fff4db;font:15px Arial,sans-serif;overflow:hidden;user-select:none;touch-action:none}canvas{position:absolute;width:100%;height:100%}
+header,nav,button,footer,#logo,.row{display:flex;align-items:center;gap:10px}
+header,footer{position:absolute;left:3%;right:3%;justify-content:space-between}header{top:4%}footer{bottom:4%}
+button{color:inherit;background:#161c28df;border:1px solid #fff3;border-radius:30px;font:600 14px Arial;padding:0 18px;height:46px;cursor:pointer;justify-content:center;box-shadow:0 3px 14px #120f1922;backdrop-filter:none}
+button:hover{border-color:#ffdfaa;background:#353440}button:active{transform:scale(.97)}
+b{font:italic 1000 32px Georgia;letter-spacing:-1.6px;text-shadow:0 2px 6px #35223244}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#logo{align-self:flex-start}header{align-items:flex-start}#logo img{width:132px;height:auto;margin:-10px 0 -60px -6px;filter:drop-shadow(0 3px 8px #0007)}
+.round{width:46px;padding:0}.active{background:#ffbb70;color:#301f24;border-color:#ffc88e}.active:hover{background:#ffd095}
+#trip{font:bold 14px monospace;letter-spacing:1px;color:#ffd9a1;margin-left:10px}
+small{display:block;color:#ffbe7a;font:bold 10px monospace;letter-spacing:2px;margin-bottom:4px}
+input{accent-color:#ffc584;width:75px}
+dialog{background:#1c2028;color:#fff1dc;border:1px solid #ffffff36;border-radius:24px;width:min(380px,92vw);padding:24px}dialog::backdrop{background:#13142180;backdrop-filter:blur(5px)}dialog button{margin:10px 0;width:100%}dialog p{line-height:1.6}#touch{display:none;position:absolute;bottom:18%;left:3%;right:3%;justify-content:space-between}
+@media(pointer:coarse){#touch{display:flex}#touch button{width:52px;font-size:21px}}
+@media(max-width:850px),(max-height:530px){header,footer{left:2%;right:2%}b{font-size:22px}#logo img{width:84px;margin:-6px 0 -40px -2px}button{height:39px;font-size:12px;padding:0 10px}.round{width:39px}nav,.row,#logo{gap:5px}#radio{padding:5px 9px}#trip{margin:0;font-size:12px}#station{min-width:84px;font-size:12px}input{width:50px}}
+@media(max-width:620px){nav span,input{display:none}#logo img{width:52px;margin-bottom:-24px}footer{flex-wrap:wrap;gap:10px}#radio{order:-1}#touch{bottom:26%}#car{font-size:11px}#auto{font-size:0;gap:0}#trip{position:absolute;right:5px;bottom:12px}}
+@media(max-width:620px){footer{flex-direction:column;align-items:flex-start;bottom:2%}#trip{right:10px;bottom:64px}#touch{bottom:23%}}
+@media(max-height:520px){#touch{bottom:21%}}
+#trip{position:fixed;left:3%;top:calc(4% + 116px);right:auto;bottom:auto;margin:0;padding:6px 12px;border-radius:20px;background:#1a1b29b8}
+@media(max-width:850px){#trip{left:2%;top:calc(4% + 76px)}}
+#tools{position:fixed;right:3%;top:calc(4% + 56px);display:flex;gap:6px;max-width:96vw;flex-wrap:wrap;justify-content:flex-end}
+#tools button{height:34px;padding:0 12px;font-size:12px}
+
+#menu[open]:has(>button:nth-of-type(12)):not(:has(#lookup)){display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 10px;width:min(660px,94vw);max-height:94dvh}
+#menu:has(>button:nth-of-type(12)):not(:has(#lookup))>button{margin:0}#menu:has(>button:nth-of-type(12)):not(:has(#lookup))>:is(h2,button:last-of-type){grid-column:1/-1}
+#menu:has(#lookup){width:min(460px,95vw);touch-action:pan-y}
+#menu .row button{width:auto;flex:auto;padding:0 10px;height:36px;font-size:13px}
+#menu #closeRadio{margin-left:auto;flex:none;width:36px}
+#searchStation{flex:1;background:#12161d;color:white;border:1px solid #fff4;padding:10px;border-radius:12px;font-size:16px}
+#results{max-height:38vh;overflow:auto;touch-action:pan-y}
+#results button{display:flex;gap:10px;justify-content:space-between;color:#fff4db;text-decoration:none;padding:14px 5px;border-bottom:1px solid #fff2;overflow-wrap:anywhere}
+#results button:hover{color:#ffbc74}#results span{flex:none;color:#ffa;font:12px monospace}
+#menu:has(#lookup) p{font-size:13px;color:#d4d1cb}
+@media(max-width:620px){#tools{top:calc(4% + 47px);right:2%;gap:3px}#tools button{padding:0 7px;font-size:10px}#car{max-width:60vw}#trip{font-size:10px}}
+#directions{position:absolute;top:calc(4% + 152px);left:3%;display:none;align-items:center;gap:6px;padding:4px;background:#0d1724bc;border-radius:22px;font:bold 12px monospace}
+#directions button{height:30px;padding:0 9px;font-size:12px}
+#loading{position:absolute;top:18%;left:3%;padding:9px 16px;border-radius:22px;background:#152034df}
+#view{pointer-events:none}
+@media(max-width:850px),(max-height:530px){#directions{top:calc(4% + 110px)}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<link rel="stylesheet" href="showroom.css"><link rel="stylesheet" href="radio.css">
+<body class="inGarage">
+<canvas id="world3"></canvas><canvas id="view"></canvas>
+<section id="bay">
+ <div class="top"><div class="brand" lang="en">Euro Road Trip</div><div class="tag">UNDERGROUND GARAGE</div></div>
+ <div class="name"><div id="maker">FORD</div><h1 id="carName">Mustang</h1><small id="edition">JOHN BOWE / 1969</small></div>
+ <button class="arrow" id="prevCar" aria-label="Previous car">‹</button><button class="arrow" id="nextCar" aria-label="Next car">›</button>
+ <div id="bayMessage" role="status">Preparing the garage…</div>
+ <div class="controls">
+  <div class="info"><span id="bayCount">01 / 09</span><small>← → Choose a car　·　Drag to turn　·　Scroll to zoom</small><button id="rotateCars" aria-pressed="false">Auto-rotate cars · Off</button><button id="oldMode">Classic 2D ↗</button></div>
+  <div class="bottom"><div id="cars"></div><button id="launch" disabled>DRIVE　»</button></div>
+ </div>
+</section>
+<header><div id="logo"><img src="emblem.webp" alt="Euro Road Trip"></div>
+<nav><button id="route" title="Scenery"><svg viewBox="0 0 24 24"><path d="M2 19 10 5l8 14zM14 12l3-5 6 12h-5M7 11l3 2 3-2"/></svg><span id="place">Coast Road</span>⌄</button>
+<button id="auto" class="active" title="Autopilot on / off (O)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M3 10q9-4 18 0M3 11q8 1 8 11m2 0q0-10 8-11"/><circle cx="12" cy="12" r="1"/></svg><span id="mode">Autopilot</span></button>
+<button class="round" id="pause" title="Pause (Space)">Ⅱ</button><button class="round" id="help" title="Controls">?</button><button class="round" id="full" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button></nav></header>
+<div id="touch"><nav><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button></nav><nav><button data-key="ArrowDown">↓</button><button data-key="ArrowUp">↑</button></nav></div>
+<footer><div class="row"><button id="car"><svg viewBox="0 0 24 24"><path d="M3 11l3-6h12l3 6v8H3zM3 11h18M6 15h2m8 0h2M5 19v2m14-2v2"/></svg><span id="model"></span>⌃</button><div id="trip"></div></div>
+<section id="radio" aria-label="Car radio">
+<div class="dial"><button id="play" title="Radio on / off (R)" aria-label="Radio on / off">▶</button>
+<button id="station" title="Choose a station"><span id="channel">Road Trip Radio</span><span class="scale"><i></i></span>
+<span class="band"><strong>FM</strong><span id="preset">01</span><span id="status" aria-live="polite">READY</span></span></button>
+<button id="next" title="Next station (N)" aria-label="Next station">▶▏</button></div>
+<div class="keys"><button id="prev" title="Previous station">◀</button><button id="live">LIST</button><button id="source">LOCAL</button><label>VOL<input id="volume" aria-label="Radio volume" type="range" value="35"></label></div>
+</section></footer>
+<div id="tools"><button id="weather">Rain</button><button id="camera" title="In the cockpit: drag to look around, double-click or Home to centre">C · Camera</button><button id="lights">L · Lights</button><button id="wiper" title="Wipers: On, Auto, Off (V)">V · Wipers</button><button id="horn">H</button><button id="sfx" aria-pressed="true" title="Driving sounds">M · Sound</button></div>
+<dialog id="menu"></dialog><audio id="music" preload="none"></audio>
+
+<script src="drive.js"></script><script src="radio.js"></script><script src="effects.js"></script><script src="vehicle.js"></script><script src="powertrain.js"></script><script src="handling.js"></script><script src="sound.js"></script><script src="immersive.js"></script><div id="directions"><button id="goLeft">Q ←</button><span id="junction">↑</span><button id="goRight">→ E</button></div><div id="loading">Loading 3D models…</div>
+<script type="module" src="world.js"></script></html>

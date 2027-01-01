@@ -1,0 +1,41 @@
+#bay{display:none}
+body.inGarage>header,body.inGarage>footer,body.inGarage>#tools,body.inGarage>#touch,body.inGarage>#directions,body.inGarage>#view,body.inGarage>#loading{display:none!important}
+.inGarage #bay{--acid:#d4fc3e;position:fixed;inset:0;display:block;color:white;background:linear-gradient(180deg,#04070cdf,transparent 35%,transparent 62%,#02060cf5 99%),linear-gradient(90deg,#05090e72,transparent 47%);pointer-events:none;overflow:hidden}
+#bay button,#bay a{pointer-events:auto}
+#bay button{backdrop-filter:none;border-radius:4px;box-shadow:none}
+#bay .top{display:flex;align-items:center;justify-content:space-between;margin:3.3vh 4.3vw;padding-bottom:2vh;border-bottom:1px solid #fff3}
+#bay .brand{font:italic 1000 clamp(20px,2.1vw,36px) Arial;letter-spacing:-1.6px;text-transform:uppercase;display:flex;align-items:center}
+#bay .brand:before{content:'';display:inline-block;width:1em;height:.7em;transform:skew(-27deg);background:repeating-linear-gradient(90deg,var(--acid) 0 23%,transparent 23% 34%);margin-right:.32em}
+#bay .tag,#bay small,#bay #bayCount{font:bold 12px monospace;letter-spacing:2px;color:#d4dbe3}
+#bay .tag{display:flex;align-items:center;gap:12px}
+#bay .tag:before{content:'';width:7px;height:7px;background:var(--acid);box-shadow:0 0 9px #cffa40;border-radius:50%}
+#bay .name{margin:4.7vh 4.3vw}
+#bay #maker{color:var(--acid);font:italic 900 clamp(16px,1.7vw,32px) Arial;letter-spacing:3px}
+#bay h1{font:italic 1000 clamp(36px,5.3vw,98px)/1 Arial;letter-spacing:-.06em;margin:.4vh 0 1.3vh;text-transform:uppercase;text-shadow:0 3px 22px #0005}
+#bay .controls{position:absolute;left:4.3vw;right:4.3vw;bottom:4.5vh}
+#bay .bottom{display:flex;align-items:stretch;gap:1vw;margin-top:1.9vh}
+#bay #launch{padding:0 2.2vw;transform:skew(-9deg);color:#10150b;background:var(--acid);border:0;font:italic 1000 clamp(16px,1.6vw,27px) Arial;letter-spacing:-.5px;height:auto;white-space:nowrap;min-height:60px}
+#bay #launch:hover{background:#e5ff86}
+#bay #launch:disabled{opacity:.5}
+#bay #cars{display:flex;flex:1;gap:.45vw;overflow-x:auto;overflow-y:hidden;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--acid) #0000}
+#bay #cars button{flex:0 0 auto;min-width:clamp(54px,4.2vw,86px);padding:1.25vh .4vw;display:block;background:#101823c7;transform:skew(-9deg);height:auto;color:#c5cdd2;font:bold clamp(10px,1vw,18px) Arial;border:1px solid #ffffff27}
+#bay #cars button small{color:#85929c;font-size:10px;margin-bottom:7px}
+#bay #cars button:hover,#bay #cars button.selected{border-color:var(--acid);color:white;background:#9ab9282e}
+#bay #cars button.selected small{color:var(--acid)}
+#bay .info{display:flex;align-items:center;gap:14px}
+#bay .info small{margin:0;color:#d3dadd;font:500 13px Arial;letter-spacing:0}
+#bay #bayCount{color:var(--acid);font-size:15px}
+#bay .arrow{position:absolute;top:51%;border-radius:50%;width:48px;height:48px;background:#0a0e169e;font-size:28px;font-weight:400;border-color:#fff6}
+#bay .arrow:hover{border-color:var(--acid);color:var(--acid)}
+#prevCar{left:4%}#nextCar{right:4%}
+#bay #bayMessage{position:absolute;top:72%;width:100%;text-align:center;text-shadow:0 1px 5px #000}
+#bay #oldMode,#bay #rotateCars{background:none;border:0;color:#ccc;padding:0;height:21px;font-weight:400;font-size:13px}
+#bay #rotateCars{margin-left:auto}
+#bay #rotateCars[aria-pressed=true]{color:var(--acid)}
+#bay #oldMode:hover{color:white;text-decoration:underline}
+#bay .classic{color:#afbbc5;text-decoration:none}
+#world3{cursor:default}.inGarage #world3{cursor:grab}.inGarage #world3:active{cursor:grabbing}
+@media(max-width:850px){#bay .info small{display:none}#bay .arrow{width:37px;height:37px;font-size:21px}#bay .name{margin-top:3vh}#bay .tag,#bay small{font-size:10px}}
+@media(max-width:680px){#bay .bottom{flex-wrap:wrap;gap:13px}#bay #cars{flex:0 0 100%;gap:6px}#bay #launch{width:100%;min-height:46px}#bay #cars button{padding:7px;font-size:12px}#bay #cars button small{display:none}#bay .controls{bottom:3vh}#bay .tag{letter-spacing:1px}#bay .arrow{top:48%}#bay #bayMessage{top:63%}}
+@media(max-height:520px){#bay .top{margin:3vh 4.3vw}#bay .name{margin-top:1vh}#bay #cars button small,#bay .info{display:none}#bay #launch{min-height:40px}#bay h1{font-size:30px}#bay .bottom{flex-wrap:nowrap}#bay #cars{display:flex;flex:1}#bay #launch{width:auto}#bay #cars button{padding:5px;font-size:9px}#bay #bayMessage{top:77%}}
+@media(max-width:680px){#bay #rotateCars,#bay #oldMode{font-size:10px}#bay .info{gap:7px}#bay #bayCount{font-size:11px}}

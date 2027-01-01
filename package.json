@@ -1,0 +1,10 @@
+{
+  "name": "euro-road-trip",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node test-crash.mjs && node test-reverse.mjs && node test-alpine.mjs"
+  }
+}

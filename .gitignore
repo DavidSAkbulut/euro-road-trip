@@ -1,0 +1,9 @@
+assets/garage-original/
+*.blend
+*.blend1
+__pycache__/
+.claude/
+classic-1946-*.jpg
+ALPLER.md
+*.log
+.DS_Store

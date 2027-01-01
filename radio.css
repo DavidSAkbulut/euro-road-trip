@@ -1,0 +1,37 @@
+footer #radio{
+ position:fixed;left:3%;bottom:calc(4% + 60px);width:290px;padding:8px;
+ border:1px solid #222;border-radius:12px;
+ background:linear-gradient(#faf7e9,#797771 4%,#302f2c 7%,#161615 89%,#77736d 96%,#dedbd0 98%,#494846);
+ box-shadow:0 6px 15px #0006,inset 0 0 0 2px #ffffff42;z-index:2
+}
+#radio .dial,#radio .keys,#radio label,#radio .band{display:flex;align-items:center;gap:7px}
+#radio .dial{background:repeating-linear-gradient(#100f0e 0 2px,#292723 2px 3px);border-radius:5px;padding:5px}
+#radio button{padding:0;margin:0;border:0;box-shadow:none;min-width:0}
+#radio .dial>button:not(#station){
+ width:42px;height:42px;flex-shrink:0;border-radius:50%;font-size:13px;
+ background:radial-gradient(circle,#343432,#111 55%,#888 57%,transparent 61%),conic-gradient(#eeeadd,#665e51,#e9e9df,#57524a,#f7f6f1);
+ color:#fff1cf;box-shadow:0 3px 4px #000
+}
+#radio #station{display:block;text-align:left;overflow:hidden;flex:1;background:linear-gradient(#221509,#45280f 45%,#221606);border-radius:3px;padding:6px 9px;height:62px;color:#ffce80;box-shadow:inset 0 1px 5px #000,0 1px #ffffff5c;text-shadow:0 0 7px #ff8e2490}
+#channel{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:bold 14px Georgia}
+#radio .scale{display:block;position:relative;margin:5px 0 3px;height:10px;background:repeating-linear-gradient(90deg,#c99453 0 1px,transparent 1px 5px) bottom/100% 5px no-repeat,repeating-linear-gradient(90deg,#c99453 0 1px,transparent 1px 20px)}
+#radio i{position:absolute;height:14px;top:-2px;left:var(--tune,3%);width:2px;background:#ff4731;box-shadow:0 0 5px #ff381a;transition:left .35s}
+#radio .band{font:10px monospace;letter-spacing:1px}
+#status{margin-left:auto;letter-spacing:.5px}
+#radio .keys{margin:5px 4px 2px;gap:3px}
+#radio .keys button{background:linear-gradient(#fffae7,#b6ad98);color:#2c231e;border-radius:3px;box-shadow:0 2px #655b4a;font:bold 10px Arial;letter-spacing:.8px;height:23px;padding:0 9px}
+#radio button:active{transform:translateY(1px);filter:brightness(.75)}
+#radio button:hover{filter:brightness(1.23)}
+#radio label{margin-left:auto;color:#dfcaa7;font:10px monospace}
+#radio input{display:block;width:74px;height:4px;cursor:pointer}
+#results button{margin:0;border:0;border-radius:0;height:auto;text-align:left;background:none}
+#results button:hover{background:#ffffff0b}
+#lookup input{display:block;min-width:0}
+@media(max-width:850px){footer #radio{transform:scale(.84);transform-origin:bottom left;bottom:calc(4% + 48px);left:2%}}
+@media(pointer:coarse){footer #radio{bottom:calc(24% + 64px)}}
+@media(max-height:570px),(max-width:520px){footer #radio{bottom:12px;left:10px;transform:scale(.7)}footer #car{position:fixed;right:8px;bottom:12px;max-width:calc(100vw - 230px);overflow:hidden}#model{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#touch{bottom:105px}#trip{display:none}}
+footer #radio.mounted{left:0;top:0;right:auto;bottom:auto;transform-origin:top left;transform:var(--mount);box-shadow:0 3px 3px #000b,0 0 0 5px #191816,0 0 0 7px #090908,inset 0 0 0 1px #fff5}
+#radio[hidden]{display:none!important}
+
+/* The cockpit radio sits behind the footer: only its controls may take clicks. */
+footer{pointer-events:none}footer>*{pointer-events:auto}

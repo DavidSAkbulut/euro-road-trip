@@ -1,0 +1,197 @@
+import {driverControls} from './driver.js'
+import {createRadio,PANEL_WIDTH} from './autoradio.js'
+import {consoleFor,furnish} from './consoles.js'
+import * as T from 'three'
+
+// Driver controls are part of the original meshes in most of these GLBs.
+// Extract their triangles in car space once, preserving the original UVs.
+const rims={
+ 3:[-.34,.89,-.184,.176,.39],6:[-.461,.864,.031,.224,.19],
+ 7:[-.308,.739,-.154,.162,.18],8:[-.256,.997,-.331,.181,.785],
+ 9:[-.327,.766,-.064,.162,.305],10:[-.451,.828,-.266,.175,.265],
+ 11:[-.324,.788,-.159,.224,.176]
+}
+export function rigWheel(body,id){
+ const bone=body.getObjectByName('steering_wheel_013')||body.getObjectByName('steering_wheel')
+ if(bone){
+  const q=bone.quaternion.clone()
+  body.userData.steer=a=>{bone.quaternion.copy(q);if(id===5)bone.rotateX(a);else bone.rotateZ(-a)}
+  return
+ }
+ if(!rims[id]){furnish(body,id);return}
+ const [x,y,z,r,tilt]=rims[id],centre=new T.Vector3(x,y,z)
+ const axis=new T.Vector3(0,Math.sin(tilt),Math.cos(tilt))
+ const hub=new T.Group();hub.position.copy(centre)
+ body.updateWorldMatrix(true,true)
+ const inverse=body.matrixWorld.clone().invert(),v=new T.Vector3()
+ body.traverse(o=>{
+  if(!o.isMesh||o.isSkinnedMesh||!o.visible||o.parent.userData.axle||(o.material.transparent&&id!==6))return
+  const g=o.geometry,idx=g.index?.array
+  if(!idx)return
+  const matrix=inverse.clone().multiply(o.matrixWorld)
+  const pos=g.attributes.position
+  if(!g.boundingBox)g.computeBoundingBox()
+  if(g.boundingBox.clone().applyMatrix4(matrix).distanceToPoint(centre)>r+.04)return
+  const mask=new Uint8Array(pos.count)
+  for(let i=0;i<pos.count;i++){
+   v.fromBufferAttribute(pos,i).applyMatrix4(matrix).sub(centre)
+   const depth=v.dot(axis),radius=v.lengthSq()-depth*depth
+   if(radius<r*r&&depth>-(radius<.005?.088:.043)&&depth<.058&&!(id===9&&v.y>.045&&v.z<-.061))mask[i]=1
+  }
+  const moving=[],fixed=[]
+  for(let i=0;i<idx.length;i+=3){
+   const a=idx[i],b=idx[i+1],c=idx[i+2]
+   const list=mask[a]+mask[b]+mask[c]===3?moving:fixed
+   list.push(a,b,c)
+  }
+  if(moving.length<6)return
+  const geo=new T.BufferGeometry()
+  for(const key in g.attributes)geo.setAttribute(key,g.attributes[key])
+  geo.setIndex(moving)
+  const wheel=new T.Mesh(geo,o.material)
+  wheel.matrixAutoUpdate=false;wheel.matrix.makeTranslation(-x,-y,-z).multiply(matrix)
+  hub.add(wheel)
+  if(!fixed.length)o.visible=false
+  else{
+   const remaining=new T.BufferGeometry()
+   for(const key in g.attributes)remaining.setAttribute(key,g.attributes[key])
+   remaining.setIndex(fixed);o.geometry=remaining
+  }
+ })
+ body.add(hub)
+ body.userData.steer=a=>hub.quaternion.setFromAxisAngle(axis,-a)
+}
+
+// Per-vehicle radio and glass positions, in local metres.
+const mounts={
+ 3:[-.039,.925,-.12,.154, -.01,1.243,-.26,.224],
+ 4:[.049,.785,-.338,.212, -.02,1.09,-.24,.253],
+ 5:[.006,1.078,-.228,.178, -.064,1.44,-.337,.213],
+ 6:[-.111,.949,-.119,.158, -.031,1.057,-.115,.186],
+ 7:[.091,.772,-.13,.205, -.082,1.117,-.061,.235],
+ 8:[-.032,1.07,-.272,.138, -.073,1.34,-.185,.173],
+ 9:[-.025,.783,-.188,.204, -.04,1.073,-.206,.217],
+ 10:[.017,.802,-.327,.212, -.128,1.163,-.223,.235],
+ 11:[.079,.801,-.188,.207, -.284,1.068,-.044,.264]
+}
+export function cockpitHardware(root,renderer,scene,camera){
+ const dash=new T.Group(),radio=new T.Group(),mirror=new T.Group()
+ root.add(dash);dash.add(radio,mirror)
+ const black=new T.MeshStandardMaterial({color:0x171719,roughness:.48})
+ function add(parent,geo,mat,x,y,z){
+  const mesh=new T.Mesh(geo,mat);mesh.position.set(x,y,z);parent.add(mesh);return mesh
+ }
+ function box(parent,mat,w,h,d,x,y,z){
+  return add(parent,new T.BoxGeometry(w,h,d),mat,x,y,z)
+ }
+ const unit=createRadio(radio)
+ const canvas=renderer.domElement,ray=new T.Raycaster(),uv=new T.Vector2()
+ const controls=driverControls(radio,canvas)
+ const enabled=()=>dash.visible&&!outside&&car>=3&&!document.body.classList.contains('inGarage')&&!menu.open
+ controls.bind(hit,enabled)
+ function hit(e){
+  if(!dash.visible||outside||car<3||document.body.classList.contains('inGarage')||menu.open)return
+  const rect=canvas.getBoundingClientRect()
+  uv.set((e.clientX-rect.x)*2/rect.width-1,1-(e.clientY-rect.y)*2/rect.height)
+  ray.setFromCamera(uv,camera)
+  const switchUV=ray.intersectObject(controls.strip,false)[0]?.uv
+  if(switchUV)return {switchX:switchUV.x}
+  return ray.intersectObject(unit.touch,false)[0]?.uv
+ }
+ canvas.addEventListener('pointermove',e=>canvas.style.cursor=controls.dragging?'grabbing':hit(e)?'pointer':enabled()?'grab':'')
+ canvas.addEventListener('click',e=>{
+  const p=hit(e);if(!p||controls.moved)return
+  if(p.switchX!==undefined){
+   controls.press(p.switchX)
+   return
+  }
+  unit.press(p)
+ })
+ // Keep the whole radio in view: on narrow windows slide it towards the steering
+ // wheel first, then shrink it. Wide windows keep the calibrated position.
+ const WHEEL=.19
+ function placeRadio(body,x,y,z,w){
+  const eye=body.userData.eye||[-.34,1.07,-.24],size=w*PANEL_WIDTH*.85
+  const reach=Math.tan(camera.fov*Math.PI/360)*camera.aspect*(-eye[2]-z)*.96
+  const left=eye[0]<0?eye[0]+WHEEL:-Infinity,right=eye[0]+reach
+  let k=1
+  if(!passenger&&right-left>.11&&x+size/2>right){
+   k=Math.min(1,(right-left)/size);x=right-size*k/2
+  }
+  radio.position.set(x,y,z);radio.scale.setScalar(w*k);radio.rotation.set(-.12,-.064,0)
+ }
+ const rear=new T.PerspectiveCamera(26,4,.2,1080)
+ const image=new T.WebGLRenderTarget(448,112,{depthBuffer:true})
+ const glass=new T.MeshBasicMaterial({map:image.texture,toneMapped:false,color:0xe4eff5})
+ const plane=new T.PlaneGeometry(1,.25);plane.scale(-1,1,1);glass.side=T.DoubleSide
+ box(mirror,black,1.055,.302,.058,0,0,-.03)
+ add(mirror,plane,glass,0,0,.003)
+ const native=new WeakMap()
+ function bindGlass(body){
+  if(native.has(body))return native.get(body)
+  body.updateWorldMatrix(true,true)
+  const inv=body.matrixWorld.clone().invert(),state=[]
+  body.traverse(o=>{
+   if(!o.isMesh||!/^mirror/.test(o.material.name))return
+   const matrix=inv.clone().multiply(o.matrixWorld)
+   const pos=o.geometry.attributes.position,coords=new Float32Array(pos.count*2),points=[]
+   const boxes=[new T.Box3(),new T.Box3()]
+   for(let i=0;i<pos.count;i++){
+    const p=new T.Vector3().fromBufferAttribute(pos,i).applyMatrix4(matrix)
+    points.push(p);boxes[Number(p.x<-.55)].expandByPoint(p)
+   }
+   points.forEach((v,i)=>{
+    const side=v.x<-.55,{min,max}=boxes[Number(side)]
+    const u=(v.x-min.x)/(max.x-min.x||1)
+    coords[2*i]=side?1-u*.26:o.material.name==='mirrorRight'?(1-u)*.26:1-u
+    coords[2*i+1]=(v.y-min.y)/(max.y-min.y||1)
+   })
+   const geo=o.geometry.clone()
+   geo.setAttribute('uv',new T.BufferAttribute(coords,2))
+   state.push({o,geo,old:o.geometry,mat:o.material})
+  })
+  native.set(body,state)
+  return state
+ }
+ let previousBody=null
+ let last=-Infinity,active=-1,lastFrame=performance.now()
+ const direction=new T.Vector3()
+ function hardware(body,boom,quality,turn=0){
+  dash.visible=boom<.15
+  if(previousBody&&(!dash.visible||previousBody!==body)){
+   for(const {o,old,mat} of native.get(previousBody)||[]){o.geometry=old;o.material=mat}
+   previousBody=null
+  }
+  if(dash.visible&&previousBody!==body){
+   const bound=bindGlass(body)
+   for(const {o,geo} of bound){o.geometry=geo;o.material=glass}
+   previousBody=body
+   // Only show the stand-in mirror when the model has no mirror mesh of its own,
+   // otherwise two mirrors overlap (the fixed one often in the wrong spot).
+   mirror.visible=bound.length===0
+  }
+  $('radio').hidden=dash.visible
+  if(!dash.visible)return
+  dash.position.copy(body.position);dash.quaternion.copy(body.quaternion)
+  let [x,y,z,w,mx,my,mz,mw]=mounts[car]||mounts[9]
+  if(car>=12){
+   const seat=consoleFor(car,body)
+   ;({x,y,z,width:w}=seat.radio);({x:mx,y:my,z:mz,width:mw}=seat.mirror)
+  }
+  placeRadio(body,x,y,z,Math.min(w,.18))
+  mirror.position.set(mx,my,mz);mirror.scale.setScalar(mw);mirror.rotation.y=-.22
+  const now=performance.now();unit.update(Math.min(.1,(now-lastFrame)/1000),scene.environmentIntensity);lastFrame=now
+  controls.update(turn)
+  if(active===car&&t>=last&&t-last<(quality<.76?.105:.066))return
+  active=car;last=t
+  rear.position.set(0,1.26,1.9).applyQuaternion(root.quaternion).add(root.position)
+  direction.set(0,-.075,1).applyQuaternion(root.quaternion).add(rear.position)
+  rear.lookAt(direction)
+  const old=renderer.getRenderTarget(),shadows=renderer.shadowMap.autoUpdate
+  root.visible=false;renderer.shadowMap.autoUpdate=false
+  renderer.setRenderTarget(image);renderer.render(scene,rear)
+  renderer.setRenderTarget(old);root.visible=true;renderer.shadowMap.autoUpdate=shadows
+ }
+ hardware.look=controls.look
+ return hardware
+}

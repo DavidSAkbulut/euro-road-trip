@@ -44,7 +44,8 @@ const horns=[
  ['trumpet',277,349,415], // 32 Chrysler Saratoga
  ['disc',405,490],       // 33 Fairlady Z
  ['shell',395,498],      // 34 SLR Stirling Moss
- ['trumpet',311,370,466,554] // 35 pink Eldorado, tuned a semitone higher
+ ['trumpet',311,370,466,554],// 35 pink Eldorado, tuned a semitone higher
+ ['disc',420,500]        // 36 Tofaş Şahin
 ]
 // Starts a horn on any audio context and returns the function that lets it go.
 function soundHorn(ctx,out,id,at=ctx.currentTime){

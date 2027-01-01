@@ -36,7 +36,8 @@ const profiles=[
  {file:'low_poly_car_-_chrysler_saratoga_1960',length:5.5,angle:Math.PI,eye:[-.42,1.12,.38],rear:[.74,.6,2.6]},   // 32 CC-BY tedpermana
  {file:'nissan_fairlady-z_devil-z',length:4.12,angle:Math.PI,eye:[-.34,1.0,-.35],rear:[.58,.68,2]},         // 33 CC-BY DRIVER-FIRE
  {file:'mercedes-benz_slr_mclaren_stirling_moss',length:4.9,angle:0,eye:[-.372,1.1,-.72],rear:[.75,.75,2.3]},  // 34 CC-BY GT Cars: Hyperspeed
- {file:'cadillac_el_dorado_biarritz',length:5.7,angle:0,eye:[-.42,1.06,.02],rear:[.78,.6,2.7]}              // 35 CC-BY GT Cars
+ {file:'cadillac_el_dorado_biarritz',length:5.7,angle:0,eye:[-.42,1.06,.02],rear:[.78,.6,2.7]},             // 35 CC-BY GT Cars
+ {file:'tofas_sahin_1991',length:4.315,angle:0,eye:[-.36,1.145,-.02],rear:[.52,.66,2.1],solid:true,wheel:{x:-.36,y:.816,z:-.4125,r:.188,tilt:.42}} // 36
 ]
 const jobs=new Map()
 export const fileOf=id=>profiles[id-5]&&carFile(profiles[id-5].file)
@@ -152,7 +153,7 @@ function buildGeneric(scene,config){
   if(/chrome|chromium|krom/.test(name)){m.metalness=.95;m.roughness=.18}
   if(/\btire\b|\btyre\b|lastik|rubber|tread/.test(name)){m.metalness=0;m.roughness=.85;m.color&&m.color.multiplyScalar(.6)}
   if(/paint|carpaint|car_paint|\bbody\b|boya|kaporta|lack/.test(name)){
-   m.metalness=Math.max(m.metalness??0,.4);m.roughness=Math.min(m.roughness??1,.28)
+   m.metalness=config.solid?.04:Math.max(m.metalness??0,.4);m.roughness=Math.min(m.roughness??1,.28)
    if('clearcoat' in m){m.clearcoat=1;m.clearcoatRoughness=.12}
    finishes.push(m)
   }
@@ -161,6 +162,14 @@ function buildGeneric(scene,config){
  shell.add(space);shell.rotation.y=config.angle;shell.scale.set(config.mirror?-scale:scale,scale,scale)
  const body=new T.Group();body.add(shell)
  body.userData.eye=config.eye;body.userData.length=config.length;body.userData.bones=[]
+ if(config.wheel)body.userData.wheel=config.wheel
+ // Wheels that the model keeps as separate nodes can roll and steer.
+ scene.traverse(o=>{
+  if(!/^Wheel_[FR][LR]$/.test(o.name))return
+  const {x,y,z}=o.position
+  o.userData.axle={x:(x-center.x)*scale,y,z:(z-center.z)*scale,scale}
+  moving.push([o,0,y*scale,'x'])
+ })
  body.updateMatrixWorld(true)
  fitPlates(body,config.id)
  const {brakes,signals}=rigLamps(body,config.id,config.length)

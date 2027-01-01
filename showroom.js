@@ -35,7 +35,8 @@ const fleet=[
  [32,'Chrysler','Saratoga','1960','Saratoga'],
  [33,'Nissan','Fairlady Z','S30   /   1971','Fairlady Z'],
  [34,'Mercedes-Benz','SLR','STIRLING MOSS   /   2009','SLR'],
- [35,'Cadillac','Eldorado','BIARRITZ   /   PINK','Pink Eldorado']
+ [35,'Cadillac','Eldorado','BIARRITZ   /   PINK','Pink Eldorado'],
+ [36,'Tofaş','Şahin','1.6   /   1991','Şahin']
 ]
 export function createBay(renderer,bodies,root,prepare,environment,paints){
  const room=new T.Scene(),lens=new T.PerspectiveCamera(36,1,.04,90)

@@ -75,3 +75,7 @@ Do not redistribute the Pixabay files on their own. Tyres, rain, wind and passin
 ## Emblem
 
 `emblem.webp` and `icon.png` were supplied by the project owner.
+
+## Tofaş Şahin
+
+`assets/garage/tofas_sahin_1991.glb` is the project's own model. It is built from scratch by `tools/build_sahin.py` from the published dimensions; no third-party geometry is used. The lamp pictures and the lettering come from drawings supplied by the project owner. Names and badges belong to their owners; the project is not affiliated with them.

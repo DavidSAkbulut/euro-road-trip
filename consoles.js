@@ -28,17 +28,18 @@ const consoles={
  32:{radio:[.265,.59],dials:[.22,.58]},
  33:{radio:[.37,.57],dials:[.31,.555],bare:{half:.62,face:.58,base:.67,drop:.065}},
  34:{radio:[.285,.535],radioX:.02,dials:[.234,.6]},
- 35:{radio:[.375,.79],dials:[.285,.9]}
+ 35:{radio:[.375,.79],dials:[.285,.9]},
+ 36:{radio:[.3636,.592],radioX:.0605,radioWidth:.165,dials:[.279,.596]}
 }
 const DEFAULT={radio:[.29,.66],dials:[.24,.66]}
 const between=(v,lo,hi)=>Math.min(hi,Math.max(lo,v))
 
 // Positions in car space; world.js keeps the eye's distance behind the centre as -z.
 export function consoleFor(id,body){
- const {radio,dials,dialsX,radioX}=consoles[id]||DEFAULT,[x,y,back]=body.userData.eye,z=-back
+ const {radio,dials,dialsX,radioX,radioWidth}=consoles[id]||DEFAULT,[x,y,back]=body.userData.eye,z=-back
  const fit=body.userData.wipers?.fit,top=(fit?.high??y+.22)-.05,v=fit?top-fit.mid:0
  return {
-  radio:{x:radioX??(x<0?-.01:.03),y:y-radio[0],z:z-radio[1],width:.18*between(radio[1]/.8,.74,1)},
+  radio:{x:radioX??(x<0?-.01:.03),y:y-radio[0],z:z-radio[1],width:radioWidth??.18*between(radio[1]/.8,.74,1),slot:radioWidth!==undefined}, // a slot in the dashboard keeps the radio in place
   dials:{x:dialsX??x,y:y-dials[0],z:z-dials[1],width:.255*between(dials[1]/.85,.62,1)},
   mirror:{x:0,y:top,z:(fit?fit.c[0]+fit.c[2]*v+fit.c[3]*v*v:z-.6)+.09,width:.17}
  }

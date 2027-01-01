@@ -10,7 +10,7 @@ A relaxed driving game in the browser: pick a classic car, turn on the radio and
 
 ## Features
 
-- 33 cars to walk around in the underground garage, each with its own cockpit, gauges, wipers, mirror and working radio
+- 34 cars to walk around in the underground garage, each with its own cockpit, gauges, wipers, mirror and working radio
 - 14 countries with 50.4 km of road each: Switzerland, Austria, Germany, France, Italy, Norway, England, Belgium, the Netherlands, Hungary, Croatia, Bosnia, Greece and Türkiye. Everyone drives on the right, in England too.
 - Five drivers to choose from at the top right of the garage. Their hands turn the wheel, and from the passenger seat you can watch them drive.
 - Villages, tunnels, passes, coasts, windmills and tulip fields. The roads are inspired by real places, not copies of them.

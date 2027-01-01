@@ -197,3 +197,8 @@ export const clusters={
   round(62.5,0,47,revs(80,70,{font:DIN,bezel:null,from:-135,to:110,first:0,label:v=>v/10,size:.19,words:[['× 1000',0,.42,.1]],needle:{color:'#ff6a2b',hub:.2}}))]}
 }
 clusters[35]=clusters[20]
+// Tofaş Şahin: three panes, with speedometer, fuel and temperature, and a clock. No rev counter.
+clusters[36]={o:[-.3635,.866],z:-.576,tilt:0,lamps:[0,34,.5],gauges:[
+ round(-106,0,49,kmh(180,{font:DIN,bezel:'black',from:-112,to:112,size:.16,needle:{color:red,hub:.13}})),
+ duo(0,0,46,tank,water,{bezel:'black',font:DIN,needle:{color:red}}),
+ clock(106,0,48,{font:DIN,bezel:'black'})]}

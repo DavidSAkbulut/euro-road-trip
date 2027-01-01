@@ -17,5 +17,5 @@ for(let id=3;id<cars;id++){
 const a=sweep({max:100,from:-100,to:100})
 assert.equal(a(0),-100);assert.equal(a(50),0);assert.equal(a(400),100);assert.equal(a(-9),-100)
 // Cars that never had a rev counter must not show one.
-for(const id of [5,8,12,15,17,20,21,22,24,26,27,30,31,32])assert.ok(!clusters[id].gauges.some(g=>g.live.some(n=>n.of==='rpm')),'car '+id)
+for(const id of [5,8,12,15,17,20,21,22,24,26,27,30,31,32,36])assert.ok(!clusters[id].gauges.some(g=>g.live.some(n=>n.of==='rpm')),'car '+id)
 console.log('gauges ok')

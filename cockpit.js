@@ -153,15 +153,15 @@ export function cockpitHardware(root,renderer,scene,camera){
  // Keep the whole radio in view: on narrow windows slide it towards the steering
  // wheel first, then shrink it. Wide windows keep the calibrated position.
  const WHEEL=.19
- function placeRadio(body,x,y,z,w){
+ function placeRadio(body,x,y,z,w,slot){
   const eye=body.userData.eye||[-.34,1.07,-.24],size=w*PANEL_WIDTH*.85
   const reach=Math.tan(camera.fov*Math.PI/360)*camera.aspect*(-eye[2]-z)*.96
   const left=eye[0]<0?eye[0]+WHEEL:-Infinity,right=eye[0]+reach
   let k=1
-  if(!passenger&&right-left>.11&&x+size/2>right){
+  if(!slot&&!passenger&&right-left>.11&&x+size/2>right){
    k=Math.min(1,(right-left)/size);x=right-size*k/2
   }
-  radio.position.set(x,y,z);radio.scale.setScalar(w*k);radio.rotation.set(-.12,-.064,0)
+  radio.position.set(x,y,z);radio.scale.setScalar(w*k);radio.rotation.set(slot?0:-.12,slot?0:-.064,0)
  }
  const rear=new T.PerspectiveCamera(26,4,.2,1080)
  const image=new T.WebGLRenderTarget(448,112,{depthBuffer:true})
@@ -216,12 +216,12 @@ export function cockpitHardware(root,renderer,scene,camera){
   $('radio').hidden=dash.visible
   if(!dash.visible)return
   dash.position.copy(body.position);dash.quaternion.copy(body.quaternion)
-  let [x,y,z,w,mx,my,mz,mw]=mounts[car]||mounts[9]
+  let [x,y,z,w,mx,my,mz,mw]=mounts[car]||mounts[9],slot=false
   if(car>=12){
    const seat=consoleFor(car,body)
-   ;({x,y,z,width:w}=seat.radio);({x:mx,y:my,z:mz,width:mw}=seat.mirror)
+   ;({x,y,z,width:w,slot}=seat.radio);({x:mx,y:my,z:mz,width:mw}=seat.mirror)
   }
-  placeRadio(body,x,y,z,Math.min(w,.18));hanger.visible=car===11
+  placeRadio(body,x,y,z,Math.min(w,.18),slot);hanger.visible=car===11
   mirror.position.set(mx,my,mz);mirror.scale.setScalar(mw);mirror.rotation.set(0,-.22,0)
   const own=ownMirror(car,body);frame.visible=!own
   if(own){mirror.position.set(own[0],own[1],own[2]);mirror.scale.set(own[3],own[4]*4,own[3]);mirror.rotation.set(0,0,own[5])}

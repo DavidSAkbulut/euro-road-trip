@@ -8,7 +8,7 @@ const cars=read('drive.js').match(/const models=\[(.*?)\]/s)[1].split("','").len
 const cockpit=read('cockpit.js'),table=cockpit.slice(cockpit.indexOf('const rims={'),cockpit.indexOf('export function rigWheel'))
 const ids=text=>[...text.matchAll(/(?:^|[\s,{])(\d+):[[{]/g)].map(m=>Number(m[1]))
 const rims=new Set([...ids(table),...[...table.matchAll(/rims\[(\d+)\]=/g)].map(m=>Number(m[1]))]),bare=new Set([...read('consoles.js').matchAll(/(\d+):\{[^\n]*bare:/g)].map(m=>Number(m[1])))
-const bones=new Set([4,5]),built=new Set([...cockpit.matchAll(/if\(id===(\d+)\)\{build/g)].map(m=>Number(m[1])))
+const bones=new Set([4,5,36]),built=new Set([...cockpit.matchAll(/if\(id===(\d+)\)\{build/g)].map(m=>Number(m[1])))
 for(let id=3;id<cars;id++)assert.equal([rims,bare,bones,built].filter(set=>set.has(id)).length,1,'car '+id+' has exactly one steering wheel')
 // An empty car gets a full cabin, not only a dashboard.
 const cabin=read('cabin.js'),shells=new Set(ids(cabin.slice(cabin.indexOf('const shells={'),cabin.indexOf('// A door lining'))))

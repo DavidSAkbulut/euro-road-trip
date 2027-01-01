@@ -1,4 +1,5 @@
 assets/garage-original/
+assets/originals/
 *.blend
 *.blend1
 __pycache__/
@@ -7,3 +8,4 @@ classic-1946-*.jpg
 ALPLER.md
 *.log
 .DS_Store
+_*.js

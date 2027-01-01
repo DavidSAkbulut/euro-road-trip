@@ -1,135 +1,127 @@
+import {clusters} from './clusters.js'
 import {consoleFor} from './consoles.js'
+import {say,plate} from './gauges.js'
 import * as T from 'three'
 
-// Driver-facing surfaces in vehicle coordinates (metres). Keep depth testing
-// so steering wheels and binnacles occlude the instruments naturally.
-const layouts={
- 3:[-.34,.963,-.27,.356,.108,0],
- 4:[-.336,.84,-.524,.25,.135,.14],
- 5:[-.356,1.112,-.247,.395,.101,.10],
- 6:[-.456,.942,-.162,.301,.145,.08],
- 7:[-.267,.78,-.224,.279,.136,.08],
- 8:[-.279,1.081,-.32,.195,.093,.15],
- 9:[-.327,.847,-.071,.102,.069,.29],
- 10:[-.451,.846,-.242,.266,.124,.12],
- 11:[-.32,.86,-.236,.315,.156,.06]
+// The faces are drawn once per car; afterwards only the pointers move.
+// Depth testing stays on so steering wheels hide the instruments naturally.
+const MM=.001
+const basic=(color,extra)=>new T.MeshBasicMaterial({color,toneMapped:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,...extra})
+function picture(w,h,px){
+ const canvas=document.createElement('canvas');canvas.width=px;canvas.height=Math.max(8,Math.round(px*h/w))
+ const map=new T.CanvasTexture(canvas),g=canvas.getContext('2d');map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+ const paint=draw=>{g.resetTransform();g.clearRect(0,0,canvas.width,canvas.height);g.setTransform(px/w,0,0,px/w,canvas.width/2,canvas.height/2);draw(g);map.needsUpdate=true}
+ const mesh=new T.Mesh(new T.PlaneGeometry(w*MM,h*MM),basic(0xffffff,{map,transparent:true,depthWrite:false}))
+ return {mesh,paint}
+}
+function hand(n){
+ const g=new T.Group(),w=n.width/2*MM,a=n.length*MM,b=(n.start?-n.start:n.tail)*MM
+ const shape=new T.BufferGeometry();shape.setAttribute('position',new T.Float32BufferAttribute([-w,-b,0,w,-b,0,w*.35,a,0,-w,-b,0,w*.35,a,0,-w*.35,a,0],3))
+ const needle=new T.Mesh(shape,basic(n.color));needle.renderOrder=10;g.add(needle)
+ if(n.hub){const hub=new T.Mesh(new T.CircleGeometry(n.hub*MM,24),basic(n.cap));hub.position.z=.0006;hub.renderOrder=11;g.add(hub)}
+ g.position.set(n.pivot[0]*MM,-n.pivot[1]*MM,.0012)
+ return g
+}
+const ray=new T.Raycaster(),from=new T.Vector3(),way=new T.Vector3()
+// Lay a gauge on the model's own dashboard: depth at the centre, lean from above and below.
+function rest(body,x,y,h,start){
+ const depth=dy=>{
+  from.set(x,y+dy,start).applyMatrix4(body.matrixWorld);way.set(0,0,-1).transformDirection(body.matrixWorld);ray.set(from,way);ray.far=.4
+  const hit=ray.intersectObject(body,true).find(i=>i.object.visible&&!i.object.userData.lamp);return hit?start-hit.distance:null
+ }
+ const d=h*.3,mid=depth(0),up=depth(d),down=depth(-d)
+ if(mid===null&&up===null&&down===null)return null
+ const known=[mid,up,down].filter(v=>v!==null).sort((a,b)=>a-b)
+ let tilt=up!==null&&down!==null?Math.atan2(down-up,2*d):0
+ if(Math.abs(tilt)>.6)tilt=0
+ return {z:(tilt?(up+down)/2:known[known.length>>1])+.003,tilt}
+}
+const stamps={left:'◀',right:'▶',beam:'≡D',brake:'(!)'}
+const lampColors={left:'#3dff6a',right:'#3dff6a',beam:'#4bb4ff',brake:'#ff3b22'}
+function build(id,body){
+ const spec=clusters[id],group=new T.Group(),hub=spec.wheel?body.userData.hub:null,rotor=new T.Group(),moving=[],screens=[],odometers=[],faces=[],lamps={}
+ let [ox,oy]=spec.o??[0,0],oz=spec.z??0,lean=spec.tilt??.1
+ if(!spec.o){const s=consoleFor(id,body).dials;const [up,near]=spec.lift??[0,0];ox=s.x;oy=s.y+up;oz=s.z+near}
+ body.updateMatrixWorld(true)
+ // A display in the wheel turns with it.
+ if(hub){rotor.position.copy(hub.position);group.add(rotor);moving.push(()=>rotor.quaternion.copy(hub.quaternion))}
+ const seat=(mesh,gauge,lift=0)=>{
+  const k=spec.scale??1,x=ox+gauge.x*MM*k,y=oy-gauge.y*MM*k,fit=gauge.z!==undefined?gauge:spec.ray!==undefined?rest(body,x,y,gauge.h*MM*k,spec.ray):{z:oz+gauge.y*MM*k*Math.sin(lean),tilt:lean}
+  const {z,tilt}=fit??{z:spec.ray-.05,tilt:0}
+  mesh.position.set(x,y,z+lift);mesh.scale.setScalar(k);mesh.rotation.x=-tilt
+  if(hub){mesh.position.sub(hub.position);rotor.add(mesh)}else group.add(mesh)
+ }
+ for(const gauge of spec.gauges){
+  const holder=new T.Group(),{mesh,paint}=picture(gauge.w,gauge.h,gauge.px);mesh.renderOrder=8;holder.add(mesh);faces.push(mesh.material)
+  if(gauge.draw)paint(gauge.draw)
+  if(gauge.screen)screens.push({kind:gauge.screen,paint,last:''})
+  for(const n of gauge.live){
+   if(n.angle){const h=hand(n);holder.add(h);moving.push(v=>{h.rotation.z=-n.angle(v[n.of])*Math.PI/180});continue}
+   const bar=new T.Mesh(new T.PlaneGeometry(n.slide?n.w*MM:1,n.h*MM),basic(n.color));bar.position.set(0,-n.y*MM,.001);bar.renderOrder=10;holder.add(bar)
+   moving.push(n.slide?v=>{bar.position.x=n.slide(v[n.of])*MM}:v=>{const end=n.ribbon(v[n.of]),w=Math.max(.01,end-n.a);bar.scale.x=w*MM;bar.position.x=(n.a+w/2)*MM})
+  }
+  for(const b of gauge.bars??[]){
+   const bar=new T.Mesh(new T.PlaneGeometry(b.w*MM,1),basic(b.color));bar.renderOrder=10;holder.add(bar)
+   moving.push(v=>{const h=Math.max(.01,Math.min(1,(v[b.of]-b.min)/(b.max-b.min)))*b.h;bar.scale.y=h*MM;bar.position.set(b.x*MM,(h/2-b.y)*MM,.001)})
+  }
+  if(gauge.odo){const o=picture(gauge.odo.w,gauge.odo.h,128);o.mesh.position.set(gauge.odo.x*MM,-gauge.odo.y*MM,.0006);o.mesh.renderOrder=9;holder.add(o.mesh);odometers.push({...o,...gauge.odo,last:-1})}
+  seat(holder,gauge)
+ }
+ if(spec.lamps){
+  const [x,y,gap]=spec.lamps,holder=new T.Group(),step=gap===0?4:9*Math.max(gap,.45)
+  Object.keys(stamps).forEach((key,i)=>{
+   const size=step<5?4:7,p=picture(size,size,64);p.paint(g=>say(g,stamps[key],0,0,size*(key==='brake'?.55:.7),lampColors[key],'Arial'))
+   p.mesh.position.x=[-1.5,1.5,-.5,.5][i]*step*MM;p.mesh.renderOrder=9;holder.add(p.mesh);lamps[key]=p.mesh.material
+  })
+  seat(holder,{x,y,h:8},.002)
+ }
+ return {group,moving,screens,odometers,faces,lamps,glow:new T.Color(spec.glow??0xffe2b0)}
+}
+function release(set){
+ set.group.removeFromParent()
+ set.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})
+}
+function values(){
+ const now=new Date(),running=motion.needle>500
+ return {speed:motion.kph,mph:motion.kph/1.609344,rpm:motion.needle/100,oil:motion.oil,psi:motion.oil*14.5,temp:motion.temp,heat:motion.temp*1.8+32,
+  fuel:motion.fuel,oilLevel:.72,amp:running?6+4*Math.min(1,motion.needle/3000):-6,volt:running?14:12.2,hour:now.getHours()%12+now.getMinutes()/60,minute:now.getMinutes()}
+}
+// The cars with real displays: the 458 and the racing Mustang.
+const kph=()=>Math.round(Math.abs(speed))
+const screens={
+ gear:{key:()=>drivetrain.label,draw(g){plate(g,0,0,30,30,4,'#16130a');say(g,drivetrain.label.replace('D',''),0,1,23,'#ffd21f','Arial')}},
+ speed:{key:()=>kph(),draw(g){
+  plate(g,0,0,98,70,3,'#07090c');g.save();g.translate(0,8);const a=v=>(-120+v*240/340)*Math.PI/180
+  for(let v=0;v<=340;v+=20){g.save();g.rotate(a(v));g.fillStyle='#e9eef2';g.fillRect(-.5,-38,1,v%40?3:5);g.restore();if(v%40===0)say(g,v,Math.sin(a(v))*28,-Math.cos(a(v))*28,5,'#e9eef2','Arial')}
+  g.save();g.rotate(a(Math.min(340,kph())));g.fillStyle='#ff3a20';g.fillRect(-.7,-36,1.4,18);g.restore();say(g,kph(),0,-1,16,'#fff','Arial');say(g,'km/h',0,10,5,'#9fb0bb','Arial');g.restore()}},
+ status:{key:()=>[Math.round(motion.temp),motion.oil.toFixed(1),Math.round(motion.fuel*50),(motion.odometer/1000).toFixed(1)].join(),draw(g){
+  plate(g,0,0,98,70,3,'#07090c')
+  ;[['WATER',Math.round(motion.temp)+' °C',motion.temp/130],['OIL',motion.oil.toFixed(1)+' bar',motion.oil/7],['FUEL',Math.round(motion.fuel*86)+' l',motion.fuel]].forEach(([n,t,k],i)=>{const y=-22+i*17;say(g,n,-32,y,6,'#9fb0bb','Arial');say(g,t,30,y,7,'#fff','Arial');plate(g,0,y+6.5,88,2,1,'#26303a');plate(g,-44+44*k,y+6.5,88*k,2,1,'#ffd21f')})
+  say(g,(motion.odometer/1000).toFixed(1)+' km',0,29,6,'#e9eef2','Arial')}},
+ race:{key:()=>[kph(),Math.floor(motion.needle/chassis[car].redline*24),drivetrain.label,Math.round(drivetrain.rpm/50)].join(),draw(g){
+  plate(g,0,0,70,69,4,'#272729');plate(g,0,0,66,63,2,'#0e1719');const n=Math.floor(motion.needle/chassis[car].redline*16)
+  for(let i=0;i<16;i++)plate(g,-29.2+i*3.9,-25,3,7,.5,i>=n?'#263539':i>13?'#ff3e1a':i>10?'#ffbd50':'#a0f4be')
+  say(g,kph(),-10,-2,28,'#fff1cc','Arial');say(g,'km/h',-10,15,6,'#fff1cc','Arial');say(g,drivetrain.label,21,-5,17,'#ffb447','Arial');say(g,Math.round(drivetrain.rpm/50)*50,21,9,8,'#fff1cc','Arial');say(g,'rpm',21,16,5,'#fff1cc','Arial')}}
 }
 export function instruments(root){
- const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
- canvas.width=960;canvas.height=420
- const map=new T.CanvasTexture(canvas)
- map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter
- const panel=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map,transparent:true,toneMapped:false,depthWrite:false}))
- panel.renderOrder=8;root.add(panel)
- let prev=-1,stamp=-1
- function disc(x,y,r,color){
-  g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()
- }
- function text(s,x,y,size,color){
-  g.fillStyle=color;g.font='bold '+size+'px Arial';g.fillText(s,x,y)
- }
- function box(x,y,w,h,r,color){
-  g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill()
- }
- function dial(x,y,r,type,maxValue,yellow=false,half=false){
-  const tach=type==='rpm',small=type!=='rpm'&&type!=='speed'
-  const value=({rpm:motion.needle/1000,speed:motion.kph,oil:motion.oil,temp:motion.temp,fuel:motion.fuel})[type]
-  const ink=yellow?'#1a1510':nightfall>.35||beam?'#ffe2ac':'#f4f3e7'
-  g.save();g.translate(x,y)
-  const metal=g.createLinearGradient(0,-r,0,r)
-  ;['#fffbdf','#635e55','#211e19','#e7e5d7','#75695d'].forEach((c,i)=>metal.addColorStop(i/4,c))
-  if(half){g.beginPath();g.rect(-r,-r,r*2,r*1.14);g.clip()}
-  disc(0,0,r,metal);disc(0,0,r*.947,'#050505')
-  const face=g.createRadialGradient(0,-.37*r,0,0,0,r)
-  face.addColorStop(0,yellow?'#ffdc51':car===5?'#433124':'#252a2d')
-  face.addColorStop(1,yellow?'#b07612':'#060709')
-  disc(0,0,r*.914,face)
-  const span=half?Math.PI:4.65,count=small?4:tach?maxValue:maxValue/20
-  for(let i=0;i<=count*4;i++){
-   const k=i/(count*4),a=(k-.5)*span,major=i%4===0
-   const c=tach&&k*maxValue*1000>=chassis[car].redline*.94?'#ff4632':ink
-   g.save();g.rotate(a);g.fillStyle=c
-   g.fillRect(-r*.01,-r*.866,r*(major?.025:.011),r*(major?.115:.055));g.restore()
-   if(major&&(count<(half?9:12)||i%8===0)){
-    const label=type==='fuel'?['E','','½','','F'][i/4]:Math.round(k*maxValue)
-    text(label,r*.629*Math.sin(a),-r*.629*Math.cos(a),r*(small?.19:half?.109:.142),c)
-   }
-  }
-  if(!half)text(({rpm:'×1000',speed:'km/h',temp:'°C',oil:'bar',fuel:'FUEL'})[type],0,-.272*r,r*.128,ink)
-  if(!small&&!half){
-   box(-.32*r,.31*r,.64*r,.22*r,3,'#080906')
-   text(tach?drivetrain.label:(motion.odometer/1000).toFixed(1),0,.423*r,.16*r,yellow?'#ffc82a':ink)
-  }
-  g.save();g.rotate((Math.min(1,Math.max(0,value/maxValue))-.5)*span)
-  g.fillStyle=yellow?'#27221d':'#fa5933';g.beginPath()
-  g.moveTo(0,-r*.84);g.lineTo(r*.034,r*.18);g.lineTo(-r*.034,r*.18);g.fill()
-  g.restore();disc(0,0,r*.107,metal);disc(0,0,r*.072,'#161414')
-  g.restore()
- }
+ let set=null,owner=null,stamp=-1
  return (boom,choice,body,flash)=>{
-  panel.visible=boom<.18
-  if(!panel.visible)return
-  let [x,y,z,w,h,tilt]=layouts[car]||layouts[9]
-  if(car>=12){
-   ;({x,y,z,width:w}=consoleFor(car,body).dials);h=w*.47;tilt=.2
-  }
-  panel.position.set(x,y,z).applyQuaternion(body.quaternion).add(body.position)
-  panel.quaternion.copy(body.quaternion);panel.rotateX(-tilt)
-  panel.scale.set(w,h,1)
-  const tick=Math.floor(t*30)
-  if(prev===car&&stamp===tick&&panel.userData.lamp===beam&&panel.userData.choice===choice)return
-  if(car===9&&prev===9){
-   const reading=[Math.round(Math.abs(speed)),Math.floor(motion.needle/chassis[car].redline*24),drivetrain.label,Math.round(drivetrain.rpm/10),beam,flash?choice:0,keys.has(motion.reverse?'ArrowUp':'ArrowDown')||motion.accel<-1.8].join('|')
-   if(panel.userData.display===reading)return
-   panel.userData.display=reading
-  }else panel.userData.display=''
-  panel.userData.lamp=beam;panel.userData.choice=choice
-  stamp=tick;prev=car
-  g.resetTransform();g.clearRect(0,0,960,420)
-  const a=420*w/h
-  g.scale(960/a,1);g.translate(a/2,210)
-  g.textAlign='center';g.textBaseline='middle'
-  const maxRPM=Math.ceil(chassis[car].redline/1000)
-  const dark='#090b0c',pale='#fff1cc'
-  let lamps=167
-  if(car===9){
-   box(-302,-208,604,416,27,'#272729');box(-284,-188,568,376,12,'#0e1719')
-   const n=Math.floor(motion.needle/chassis[car].redline*24)
-   for(let i=0;i<24;i++)box(-260+i*22,-164,16,43,3,i>=n?'#263539':i>20?'#ff3e1a':i>16?'#ffbd50':'#a0f4be')
-   text(Math.round(Math.abs(speed)),-72,-3,173,pale);text('km/h',-65,95,40,pale)
-   text(drivetrain.label,167,-25,93,'#ffb447')
-   text(Math.round(drivetrain.rpm/10)*10,167,71,48,pale)
-   lamps=149
-  }else if(car===6||car===8){
-   box(-a*.48,-194,a*.96,388,36,car===8?'#766252':'#401615')
-   box(-a*.46,-183,a*.92,366,30,dark)
-   dial(0,102,car===6?308:280,'speed',car===8?140:220,false,true)
-   text(Math.round(drivetrain.rpm)+' rpm',0,9,24,pale)
-   lamps=154
-  }else if(car===3){
-   box(-a*.495,-181,a*.99,380,145,dark)
-   dial(-520,32,104,'fuel',1);dial(-281,0,133,'oil',6)
-   dial(0,-22,157,'rpm',maxRPM);dial(284,0,132,'speed',300);dial(522,32,104,'temp',120)
-  }else if(car===4){
-   box(-411,-172,822,345,52,dark)
-   dial(0,-23,174,'rpm',maxRPM,true)
-   text(Math.round(Math.abs(speed)),-284,-12,89,pale);text('km/h',-284,61,31,pale)
-   text(drivetrain.label,274,-10,102,pale)
-   lamps=154
-  }else if(car===5){
-   ;['fuel','speed','rpm','oil'].forEach((k,i)=>dial((i-1.5)*400,0,183,k,[1,160,maxRPM,6][i]))
-   lamps=154
-  }else{
-   const gap=car===7?205:car===11?199:197
-   dial(-gap,car===7?-8:0,car===7?179:gap-12,'speed',car===10?320:car===7?200:260)
-   dial(gap,car===7?9:0,car===7?179:gap-12,'rpm',maxRPM)
-   lamps=161
-  }
-  box(-135,lamps-23,270,46,15,dark)
-  text('◀',-101,lamps,45,choice<0&&flash?'#58ff77':'#233b2a')
-  text('▶',101,lamps,45,choice>0&&flash?'#58ff77':'#233b2a')
-  text(beam===2?'≡D':'☼',-42,lamps,31,beam===2?'#46b5ff':beam?'#8fdf96':'#333')
-  text('(!)',44,lamps,30,keys.has(motion.reverse?'ArrowUp':'ArrowDown')||motion.accel<-1.8?'#ff4328':'#45251b')
-  map.needsUpdate=true
+  const shown=boom<.18&&!!clusters[car]
+  if(set&&(owner!==body||!shown))set.group.visible=false
+  if(!shown)return
+  if(owner!==body){if(set)release(set);set=build(car,body);owner=body;stamp=-1;root.add(set.group)}
+  set.group.visible=true;set.group.position.copy(body.position);set.group.quaternion.copy(body.quaternion)
+  const v=values();for(const move of set.moving)move(v)
+  const braking=keys.has(motion.reverse?'ArrowUp':'ArrowDown')||motion.accel<-1.8
+  const on={left:choice<0&&flash,right:choice>0&&flash,beam:beam===2,brake:braking}
+  for(const key in set.lamps){set.lamps[key].opacity=on[key]?1:.07}
+  const tick=Math.floor(t*12)
+  if(tick===stamp)return
+  stamp=tick
+  const night=nightfall>.35||!!beam&&nightfall>.15
+  for(const m of set.faces)night?m.color.copy(set.glow):m.color.setScalar(.92)
+  for(const s of set.screens){const key=String(screens[s.kind].key());if(key!==s.last){s.last=key;s.paint(screens[s.kind].draw)}}
+  const tenths=Math.floor(motion.odometer/100)
+  for(const o of set.odometers)if(o.last!==tenths){o.last=tenths;o.paint(g=>say(g,(tenths/10).toFixed(1).padStart(7,'0'),0,o.h*.04,o.h*.86,'#f3f0e4','Arial'))}
  }
 }

@@ -12,6 +12,9 @@ import {instruments} from './instruments.js'
 import {createBay} from './showroom.js'
 import * as T from 'three'
 import {fetchClassic,releaseClassic} from './garage.js'
+import {rigLamps} from './lamps.js'
+import {fitPlates} from './plates.js'
+import {asset,isLite,onUpgrade,steady} from './quality.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {DRACOLoader} from './assets/DRACOLoader.js'
 import {HDRLoader} from './assets/HDRLoader.js'
@@ -142,14 +145,10 @@ function loadCar(model,porsche){
    const reflector=add(shell,new T.SphereGeometry(1,32,16),glass,side*.648,.758,-1.906)
    reflector.scale.set(.105,.108,.038);reflector.rotation.x=.37
    ;(shell.userData.frontLights??=[]).push(glass)
-   const lens=mat({color:0x660500,emissive:0xff1002,roughness:.27})
-   const back=add(shell,cube,lens,side*.63,.681,2.038)
-   back.scale.set(.218,.044,.024);back.rotation.y=side*.19;lamps.push(lens)
   }
-  const bulb=mat({emissive:0xff8000,color:0x773500})
-  const signal=add(shell,cube,bulb,side*(porsche?.768:.79),porsche?.68:.83,porsche?2.015:2.27)
-  signal.scale.set(.115,.044,.035);signals.push(signal)
  }
+ fitPlates(shell,porsche?3:4)
+ const rear=rigLamps(shell,porsche?3:4,porsche?4.3:4.55);lamps.push(...rear.brakes);signals.push(...rear.signals)
  rigWheel(shell,porsche?3:4)
  bodies.push(shell);wheels.push(rolling);stops.push(lamps);indicators.push(signals)
 }
@@ -219,7 +218,11 @@ const labels=['Salerno','München','Füssen','Grimselpass','Heiligenblut','Bolza
 function region(ax,b,s){if(swiss(ax,b,s))return 7;if(ax&&b>=-total&&b<=0&&(s===alpineBase||s+span===alpineBase))return 2;return ((-s/span-1+b/span+ax*2)%7+7)%7}
 function pbr(name){
  function part(key){
-  const m=tex.load('./assets/'+name+'_'+key+'.jpg')
+  const m=tex.load(asset(name+'_'+key+'.webp'))
+  onUpgrade(async()=>{
+   const sharp=await tex.loadAsync('./assets/'+name+'_'+key+'.webp')
+   m.dispose();m.image=sharp.image;m.needsUpdate=true
+  })
   m.wrapS=m.wrapT=T.RepeatWrapping;m.anisotropy=8
   if(key==='Diffuse')m.colorSpace=T.SRGBColorSpace
   return m
@@ -918,7 +921,7 @@ function render3(){
   }
   for(const m of v.userData.frontLights||[])m.emissiveIntensity=[.09,2.4,6][beam]
   for(const m of stops[i])m.emissiveIntensity=brake?1.7:.025+nightfall*.12
-  indicators[i].forEach((lamp,j)=>{lamp.visible=pulse===(j?1:-1);lamp.material.emissiveIntensity=3})
+  indicators[i].forEach((lamp,j)=>{lamp.visible=pulse===(j%2?1:-1);lamp.material.emissiveIntensity=3})
  })
  for(const lamp of headlamps){
   lamp.intensity=[0,255,620][beam];lamp.distance=beam===2?115:52
@@ -1038,9 +1041,16 @@ async function warmRoad(){
  await renderer.compileAsync(scene,camera)
 }
 async function init(){
+ // Show how far the first download has come.
+ let shown=0
+ T.DefaultLoadingManager.onProgress=(url,done,total)=>{
+  if(window.showroom){T.DefaultLoadingManager.onProgress=undefined;return}
+  shown=Math.max(shown,Math.round(done/Math.max(total,30)*100))
+  $('bayMessage').textContent='Loading… '+Math.min(shown,99)+'%'+(isLite()?' · light version for your connection':'')
+ }
  const [a,b,tree,cars,panorama]=await Promise.all([
-  gltf.loadAsync('./assets/911/scene.gltf'),gltf.loadAsync('./assets/ferrari.glb'),
-  gltf.loadAsync('./models/trees.glb'),gltf.loadAsync('./models/cars.glb'),hdr.loadAsync('./assets/alps_field.hdr')
+  ...[asset('911.glb'),'./assets/ferrari.glb','./models/trees.glb','./models/cars.glb'].map(url=>steady(()=>gltf.loadAsync(url))),
+  steady(()=>hdr.loadAsync(asset('alps_field.hdr')))
  ])
  loadCar(a,true);loadCar(b,false)
  for(let i=0;i<12;i++){

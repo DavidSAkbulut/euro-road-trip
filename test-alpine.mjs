@@ -47,4 +47,4 @@ Object.keys(distances).forEach(c=>visited.add(c))
 if(only===undefined)assert.equal(visited.size,countries.length)
 assert.equal(new Set(tours.flat()).size,countries.length)
 for(let i=0;i<countries.length;i++){const at=locate(i);setTour(at.tour);assert.equal(stage(at.metres+24).country,i)}
-console.log('ülke',visited.size)
+console.log('countries',visited.size)

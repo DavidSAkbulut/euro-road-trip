@@ -1,12 +1,13 @@
 import * as T from 'three'
+import {fitOut} from './cabin.js'
 
 // Where the radio and the dials sit in each car, measured from its dashboard.
 // Values are metres from the driver's eye: [drop below the eye, distance ahead].
 // "bare" models have no cabin at all and get a plain period dashboard and wheel.
 const consoles={
- 12:{radio:[.285,.64],dials:[.245,.635],bare:{half:.5,face:.66,base:.8}},
- 13:{radio:[.265,.6],dials:[.225,.595],bare:{half:.58,face:.62,base:.74}},
- 14:{radio:[.295,.7],dials:[.255,.695],bare:{half:.6,face:.72,base:.9}},
+ 12:{radio:[.285,.64],dials:[.245,.635],bare:{half:.56,face:.66,base:.8}},
+ 13:{radio:[.265,.6],dials:[.225,.595],bare:{half:.62,face:.62,base:.74}},
+ 14:{radio:[.295,.7],dials:[.255,.695],bare:{half:.66,face:.72,base:.9}},
  15:{radio:[.345,.74],dials:[.335,.77]},
  16:{radio:[.235,.51],dials:[.235,.45]},
  17:{radio:[.375,.77],dials:[.235,.8],dialsX:.03},
@@ -15,13 +16,13 @@ const consoles={
  20:{radio:[.375,.79],dials:[.285,.9]},
  21:{radio:[.305,.66],dials:[.245,.66]},
  22:{radio:[.23,.585],dials:[.19,.59]},
- 23:{radio:[.265,.58],dials:[.225,.575],bare:{half:.56,face:.6,base:.72}},
+ 23:{radio:[.265,.58],dials:[.225,.575],bare:{half:.58,face:.6,base:.72}},
  24:{radio:[.25,.515],radioX:.05,dials:[.215,.54]},
  25:{radio:[.265,.58],dials:[.23,.59]},
  26:{radio:[.265,.62],dials:[.215,.62]},
- 27:{radio:[.3,.72],dials:[.26,.715],bare:{half:.58,face:.74,base:.9}},
+ 27:{radio:[.3,.72],dials:[.26,.715],bare:{half:.66,face:.74,base:.9}},
  28:{radio:[.27,.57],dials:[.24,.57]},
- 29:{radio:[.295,.7],dials:[.255,.695],bare:{half:.56,face:.72,base:.88}},
+ 29:{radio:[.295,.7],dials:[.255,.695],bare:{half:.62,face:.72,base:.88}},
  30:{radio:[.25,.51],dials:[.245,.5]},
  31:{radio:[.28,.67],dials:[.235,.61]},
  32:{radio:[.265,.59],dials:[.22,.58]}
@@ -73,13 +74,15 @@ function steeringWheel(){
 export function furnish(body,id){
  const bare=consoles[id]?.bare
  if(!bare)return false
- const [x,y,back]=body.userData.eye,cabin=new T.Group()
+ const [x,y,back]=body.userData.eye,cabin=Object.assign(new T.Group(),{name:'Cabin'})
  cabin.position.set(0,y,-back)
  const mount=new T.Group(),wheel=steeringWheel(),ahead=bare.face-.2
  mount.position.set(x,-.335,-ahead);mount.rotation.x=-.36;mount.add(wheel)
  const column=new T.Mesh(new T.CylinderGeometry(.019,.024,.3,16),bakelite)
  column.rotation.x=Math.PI/2;column.position.z=-.16;mount.add(column)
  cabin.add(dashboard(bare),mount);body.add(cabin)
+ body.userData.wheel={x,y:y-.335,z:-back-ahead,r:.2,tilt:.36,mount}
  body.userData.steer=a=>{wheel.rotation.z=-a}
+ fitOut(body,id)
  return true
 }

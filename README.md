@@ -4,7 +4,7 @@
 
 A relaxed driving game in the browser: pick a classic car, turn on the radio and cruise through 14 European countries. Drive yourself or let the autopilot do it.
 
-**[Play it in the browser](https://davidsakbulut.github.io/euro-road-trip/)** (WebGL 2; the first start loads about 140 MB)
+**[Play it in the browser](https://davidsakbulut.github.io/euro-road-trip/)** (WebGL 2; the first start loads about 40 MB, or about 20 MB on a slow connection)
 
 ![Cockpit of the Citroën 2CV on a road in the Lake District](screenshot.jpg)
 
@@ -36,12 +36,11 @@ Open http://localhost:8325/. On slower computers, `http://localhost:8325/?scale=
 | A D / ← → | Steer |
 | Q / E | Turn left / right at the next junction |
 | O | Autopilot |
-| C | Camera |
-| P | Passenger seat |
+| C | Driver, passenger or outside view |
 | L, twice | Low beam, high beam |
 | V | Wipers: on, auto, off |
 | R / N | Radio on or off / next station |
-| H | Horn |
+| H | Horn, hold for longer |
 | M | Driving sounds |
 | F | Full screen |
 | Space | Pause |
@@ -57,8 +56,9 @@ Plain JavaScript and three.js, no build step.
 | `world.js` | 3D scene, traffic, sky, camera, routes |
 | `europe.js`, `alpine.js` | Countries and their roads |
 | `houses.js`, `landmarks.js`, `woodland.js` | Villages, landmarks, forests |
-| `garage.js`, `showroom.js`, `saloon.js` | Cars and garage |
-| `cockpit.js`, `instruments.js`, `consoles.js`, `autoradio.js`, `wipers.js` | Cockpit |
+| `garage.js`, `showroom.js`, `saloon.js`, `lamps.js`, `plates.js`, `horn.js` | Cars and garage |
+| `quality.js` | Chooses full or light files by connection speed |
+| `cockpit.js`, `instruments.js`, `clusters.js`, `gauges.js`, `cabin.js`, `consoles.js`, `autoradio.js`, `wipers.js` | Cockpit |
 | `handling.js`, `powertrain.js`, `crash.js`, `sound.js` | Driving, engine, collisions, sound |
 
 Run the tests with `npm test`. They need Node.js 22.15 or newer.

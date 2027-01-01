@@ -24,7 +24,7 @@ nodes=world.node_tree.nodes
 env=nodes.new('ShaderNodeTexEnvironment')
 env.image=bpy.data.images.load(str(assets/'alps4.hdr'))
 world.node_tree.links.new(env.outputs[0],nodes.get('Background').inputs[0])
-bpy.ops.import_scene.gltf(filepath=str(assets/'911/scene.gltf'))
+bpy.ops.import_scene.gltf(filepath=str(assets/'911.glb'))
 for obj in list(scene.objects):
  if not obj.parent:
   obj.location.z+=.038
@@ -50,7 +50,7 @@ def make(name,color,rough=.52,metal=0,maps=False):
  if maps:
   for suffix,socket in [('Diffuse','Base Color'),('Rough','Roughness'),('nor_gl','Normal'),('Displacement','Height')]:
    tex=tree.nodes.new('ShaderNodeTexImage')
-   tex.image=bpy.data.images.load(str(assets/(name+'_'+suffix+'.jpg')))
+   tex.image=bpy.data.images.load(str(assets/(name+'_'+suffix+'.webp')))
    if suffix!='Diffuse':tex.image.colorspace_settings.name='Non-Color'
    out=tex.outputs[0]
    if suffix=='nor_gl':

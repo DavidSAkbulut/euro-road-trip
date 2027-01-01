@@ -138,13 +138,6 @@ export function saloon(){
    diffuseColor.rgb*=.79+.085*sin(line)+.12*sin(.47*line)+.06*sin(2.24*line);
   `)
  }
- const plaque=document.createElement('canvas');plaque.width=512;plaque.height=128
- const ctx=plaque.getContext('2d')
- ctx.fillStyle='#10181c';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#e7e1c5';ctx.lineWidth=5;ctx.strokeRect(5,5,502,118)
- ctx.fillStyle='#fff4d8';ctx.textAlign='center';ctx.font='bold 92px Georgia';ctx.fillText('ERT  1946',256,96,460)
- const plate=metal(0xffffff);plate.map=new T.CanvasTexture(plaque);plate.map.colorSpace=T.SRGBColorSpace
- add(plate,new T.PlaneGeometry(.51,.128),0,.567,2.435)
- add(plate,new T.PlaneGeometry(.445,.111).rotateY(pi),0,.367,-2.52)
  // Upholstery and curved dashboard.
  for(const z of [.715,1.315]){
   oval(leather,0,.996,z,.698,.215,.132)

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {prefetch} from './quality.js'
+import {fileOf} from './garage.js'
 
 const fleet=[
  [9,'Ford','Mustang','JOHN BOWE   /   1969','Mustang'],
@@ -160,6 +162,7 @@ export function createBay(renderer,bodies,root,prepare,environment,paints){
    })
    angle=.97;spin=0;zoom=1;ready=true;dirty=true
    $('bayMessage').textContent='';$('launch').disabled=false
+   prefetch([1,-1].map(n=>fileOf(fleet[(selected+n+fleet.length)%fleet.length][0])).filter(Boolean))
   }catch(error){if(request===serial)$('bayMessage').textContent='The car could not be loaded. Choose it again.';console.error(error)}
  }
  let rotate=false

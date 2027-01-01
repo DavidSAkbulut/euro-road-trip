@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {asset,steady} from './quality.js'
 
 // Project to a latitude/longitude target. Blend the panorama's lateral
 // overlap, and use the spherical HDR environment above/below the lake band.
@@ -35,7 +36,7 @@ export function panoramaLibrary(renderer,loader,hdr,skies){
   const entry={target:null}
   cache.set(name,entry)
   const ai=name==='lake'||name==='pass'||name.length===2
-  const job=ai?loader.loadAsync('./assets/scenery/'+(name.length===2?name+'/main':'swiss/'+name)+'.png'):hdr.loadAsync('./assets/'+name+'.hdr')
+  const job=steady(()=>ai?loader.loadAsync(asset('scenery/'+(name.length===2?name+'/main':'swiss/'+name)+'.webp')):hdr.loadAsync(asset(name+'.hdr')))
   job.then(texture=>{
    if(cache.get(name)!==entry){texture.dispose();return}
    if(ai){

@@ -1,10 +1,11 @@
 import * as T from 'three'
+import {asset} from './quality.js'
 
 // Trees beyond the near 3D belt share four atlas regions. Matrices and
 // colours are reused on each update and no per-tree draw calls are issued.
 export function createTreeBelt(scene,loader){
  const tuft=new T.PlaneGeometry(1,1).translate(0,.5,0)
- const cover=loader.load('./assets/scenery/understory.png')
+ const cover=loader.load(asset('scenery/understory.webp'))
  cover.colorSpace=T.SRGBColorSpace;cover.anisotropy=4
  const leaves=new T.MeshLambertMaterial({map:cover,side:T.DoubleSide,alphaTest:.31})
  const quadrant=new T.InstancedBufferAttribute(new Float32Array(768*2),2)
@@ -19,7 +20,7 @@ export function createTreeBelt(scene,loader){
  grass.setColorAt(0,new T.Color())
  grass.frustumCulled=false;grass.receiveShadow=true;grass.count=0
  grass.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(grass)
- const texture=loader.load('./assets/scenery/fir/main.png')
+ const texture=loader.load(asset('scenery/fir/main.webp'))
  texture.colorSpace=T.SRGBColorSpace
  texture.anisotropy=4
  const material=new T.MeshBasicMaterial({map:texture,alphaTest:.47,side:T.DoubleSide})

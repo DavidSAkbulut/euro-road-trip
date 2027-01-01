@@ -1,8 +1,9 @@
 import * as T from 'three'
+import {asset} from './quality.js'
 
 // Share a single GPU texture across the four architectural styles.
 export function villageWalls(loader) {
- const atlas=loader.load('./assets/scenery/walls.png')
+ const atlas=loader.load(asset('scenery/walls.webp'))
  atlas.colorSpace=T.SRGBColorSpace
  atlas.anisotropy=8
  const material=new T.MeshStandardMaterial({map:atlas,roughness:.84})

@@ -1,4 +1,7 @@
 import * as T from 'three'
+import {carFile,steady} from './quality.js'
+import {rigLamps} from './lamps.js'
+import {fitPlates} from './plates.js'
 
 // Calibration in each source model's original coordinates. Forward in Euro Road Trip is -Z.
 const profiles=[
@@ -33,6 +36,7 @@ const profiles=[
  {file:'low_poly_car_-_chrysler_saratoga_1960',length:5.5,angle:Math.PI,eye:[-.42,1.12,.38],rear:[.74,.6,2.6]}   // 32 CC-BY tedpermana
 ]
 const jobs=new Map()
+export const fileOf=id=>profiles[id-5]&&carFile(profiles[id-5].file)
 export function releaseClassic(id){jobs.delete(id)}
 const vector=new T.Vector3()
 function partition(mesh,id,container,radiusScale,moving){
@@ -108,7 +112,7 @@ function partition(mesh,id,container,radiusScale,moving){
 // wheels), only adjusting materials whose names clearly state their type, and
 // mirrors the shell/space/body scaffolding the bespoke path builds.
 function buildGeneric(scene,config){
- const shell=new T.Group(),space=new T.Group(),moving=[],finishes=[],brakes=[],signals=[],seen=new Set()
+ const shell=new T.Group(),space=new T.Group(),moving=[],finishes=[],seen=new Set()
  scene.updateMatrixWorld(true)
  const bounds=new T.Box3().setFromObject(scene,true),center=bounds.getCenter(new T.Vector3())
  const dim=bounds.getSize(new T.Vector3()),scale=config.length/Math.max(dim.x,dim.z)
@@ -149,44 +153,30 @@ function buildGeneric(scene,config){
    if('clearcoat' in m){m.clearcoat=1;m.clearcoatRoughness=.12}
    finishes.push(m)
   }
-  if(/tail|rear.?light|redglass|red_?light|stop|brake/.test(name)&&m.emissive){
-   m.emissive.set(0xff1505);m.emissiveIntensity=.03;brakes.push(m)
-  }
  })
  space.add(scene);space.position.set(-center.x,-bounds.min.y,-center.z)
  shell.add(space);shell.rotation.y=config.angle;shell.scale.setScalar(scale)
  const body=new T.Group();body.add(shell)
  body.userData.eye=config.eye;body.userData.length=config.length;body.userData.bones=[]
  body.updateMatrixWorld(true)
- // Brake + indicator bulbs on the rear bodywork; z auto-snaps to the surface.
- const ray=new T.Raycaster()
- for(const side of [-1,1]){
-  const [x,y,z]=config.rear
-  for(const direction of [false,true]){
-   if(!direction&&brakes.length)continue
-   const bulb=new T.Mesh(new T.SphereGeometry(1,10,6),new T.MeshStandardMaterial({emissive:direction?0xff7d00:0xff1200,color:0x550500}))
-   bulb.scale.set(.058,.034,.027)
-   const height=y+(direction?.066:0)
-   ray.set(new T.Vector3(x*side,height,4),new T.Vector3(0,0,-1))
-   const hit=ray.intersectObject(shell,true).find(h=>h.object.visible&&h.point.z>1)
-   bulb.position.set(x*side,height,hit?hit.point.z+.006:z)
-   body.add(bulb)
-   if(direction){signals.push(bulb);bulb.visible=false}
-   else brakes.push(bulb.material)
-  }
- }
+ fitPlates(body,config.id)
+ const {brakes,signals}=rigLamps(body,config.id,config.length)
  return {body,moving,brakes,signals,finishes}
 }
 export function fetchClassic(id,loader){
  if(jobs.has(id))return jobs.get(id)
  if(id===5){
-  const job=import('./saloon.js').then(({saloon})=>saloon()).catch(error=>{jobs.delete(id);throw error})
+  const job=import('./saloon.js').then(({saloon})=>saloon()).then(car=>{
+   fitPlates(car.body,id)
+   const rear=rigLamps(car.body,id,4.9)
+   return {...car,brakes:[...car.brakes,...rear.brakes],signals:[...car.signals,...rear.signals]}
+  }).catch(error=>{jobs.delete(id);throw error})
   jobs.set(id,job)
   return job
  }
  const config=profiles[id-5]
- const job=loader.loadAsync('./assets/garage/'+config.file+'.glb').then(({scene})=>{
-  if(id>=12)return buildGeneric(scene,config)
+ const job=steady(()=>loader.loadAsync(carFile(config.file))).then(({scene})=>{
+  if(id>=12)return buildGeneric(scene,{...config,id})
   const shell=new T.Group(),space=new T.Group(),moving=[],bones=[],finishes=[]
   scene.updateMatrixWorld(true)
   const bounds=new T.Box3().setFromObject(scene,true),center=bounds.getCenter(new T.Vector3())
@@ -226,7 +216,7 @@ export function fetchClassic(id,loader){
    if(id===6||id===7&&['Object_14','Object_15','Object_41'].includes(o.name)||id===8&&m.name==='Wheels')targets.push(o)
   })
   // The Bowe windshield banner shares a paint mesh with the shell.
-  if(id===9){
+  if(id===9&&!scene.getObjectByName('MustangVisor')){
    const paint=scene.getObjectByName('Object_60'),geo=paint.geometry,indices=geo.index.array
    const banner=geo.clone(),first=7326*3,end=7441*3
    banner.setIndex(new T.BufferAttribute(indices.slice(first,end),1))
@@ -239,30 +229,16 @@ export function fetchClassic(id,loader){
   shell.add(space);shell.rotation.y=config.angle;shell.scale.setScalar(scale)
   const body=new T.Group();body.add(shell)
   if(id===9)body.userData.visor=scene.getObjectByName('MustangVisor')
+  if(id===7){
+   // The Spitfire's door mirror is solid chrome: give it a glass that can show the road.
+   const glass=new T.Mesh(new T.CircleGeometry(.047,40),new T.MeshStandardMaterial({metalness:1,roughness:.08}))
+   glass.material.name='mirrorLeft';glass.position.set(-.7,.8,-.084);body.add(glass)
+  }
   body.userData.eye=config.eye
   body.userData.length=config.length
   body.userData.bones=bones
-  const brakes=[],signals=[]
-  body.updateMatrixWorld(true)
-  const ray=new T.Raycaster()
-  if(id>=9)scene.traverse(o=>{if(o.isMesh&&/^redglass/.test(o.material.name)){
-   o.material.emissive.set(0xff1003);brakes.push(o.material)
-  }})
-  for(const side of [-1,1]){
-   const [x,y,z]=config.rear
-   for(const direction of [false,true]){
-    if(!direction&&brakes.length&&id>=9&&id!==11)continue
-    const bulb=new T.Mesh(new T.SphereGeometry(1,10,6),new T.MeshStandardMaterial({emissive:direction?0xff7d00:0xff1200,color:0x550500}))
-    bulb.scale.set(.058,.034,.027)
-    const height=y+(direction?.066:0)
-    ray.set(new T.Vector3(x*side,height,4),new T.Vector3(0,0,-1))
-    const hit=ray.intersectObject(shell,true).find(h=>h.object.visible&&h.point.z>1)
-    bulb.position.set(x*side,height,hit?hit.point.z+.006:z)
-    body.add(bulb)
-    if(direction){signals.push(bulb);bulb.visible=false}
-    else brakes.push(bulb.material)
-   }
-  }
+  fitPlates(body,id)
+  const {brakes,signals}=rigLamps(body,id,config.length)
   return {body,moving,brakes,signals,finishes}
  }).catch(error=>{jobs.delete(id);throw error})
  jobs.set(id,job)

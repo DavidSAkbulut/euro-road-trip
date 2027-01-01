@@ -1,19 +1,12 @@
 let snow=0
 let passenger=false
-const frontSeatOnly=new Set([4,7,9,11,13,15,16,19,23,28,30])
-const rideButton=document.createElement('button')
-rideButton.id='ride';rideButton.title='Passenger mode (P)'
-$('camera').after(rideButton)
+const frontSeatOnly=new Set([4,7,9,11,13,15,16,19,23,28,30]) // no usable back seat
 let outside=false,beam=1,lastTap=-Infinity,weatherMode=0,rain=.76,nightfall=.68
 let wiperMode=1
 const wiperNames=['On','Auto','Off']
 const weatherNames=['Auto weather','Clear','Rain','Fog','Snow']
 function controls(){
  if(outside||car<3)passenger=false
- rideButton.hidden=car<3
- rideButton.classList.toggle('active',passenger)
- rideButton.setAttribute('aria-pressed',String(passenger))
- rideButton.textContent=passenger?(frontSeatOnly.has(car)?'P · Front seat':'P · Rear seat'):'P · Passenger'
  $('weather').textContent=weatherNames[weatherMode]
  $('camera').classList.toggle('active',outside)
  $('wiper').textContent='V · Wipers: '+wiperNames[wiperMode]
@@ -27,7 +20,6 @@ function ride(value){
  if(passenger){keys.clear();automatic(true)}
  controls()
 }
-rideButton.onclick=()=>ride(!passenger)
 $('camera').onclick=()=>{
  if(passenger){outside=true;passenger=false}
  else if(!outside&&car>=3){ride(true);return}
@@ -42,25 +34,9 @@ $('lights').onclick=()=>{
  else{beam=beam===1?0:1;lastTap=now}
  controls()
 }
-let hornAudio
-function honk(){
- if(driveSound.muted)return
- hornAudio??=new AudioContext()
- hornAudio.resume()
- const a=hornAudio,now=a.currentTime,g=a.createGain()
- g.connect(a.destination)
- g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.064,now+.025)
- g.gain.setTargetAtTime(.0001,now+.29,.045)
- for(let freq of [392,494]){
-  let osc=a.createOscillator();osc.type='sawtooth';osc.frequency.setValueAtTime(freq*.973,now)
-  osc.frequency.linearRampToValueAtTime(freq,now+.042)
-  osc.connect(g);osc.start();osc.stop(now+.62)
- }
-}
-$('horn').onclick=honk
 addEventListener('keydown',e=>{
  if(e.repeat||menu.open||e.altKey||e.ctrlKey||e.metaKey)return
- let id={KeyC:'camera',KeyP:'ride',KeyM:'sfx',KeyH:'horn',KeyL:'lights',KeyV:'wiper'}[e.code]
+ let id={KeyC:'camera',KeyM:'sfx',KeyL:'lights',KeyV:'wiper'}[e.code]
  if(id)$(id).click()
 })
 controls()

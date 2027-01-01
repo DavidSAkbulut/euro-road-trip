@@ -306,7 +306,7 @@ export function* streamAlps({start,block,at,instance,box,cube,field,rock,snowMat
   }
  }
  landmarks({s,block,rock,instance,cube,gable,rnd,place:(d,x)=>point(d,x,ground(d,x)),direction:d=>at(d+1,0).sub(at(d,0)),clear:side=>!(s.lake&&side<0)})
- const label=s.title,near=s.region.left&&!s.lake?-1:1
- box(lettering(label,s.code+'   ·   '+(s.motorway?'Autobahn':s.region.name),s.region.sign),406,s.motorway?10:5.73*near,2.16,3.45,1.15,.095)
- for(const x of s.motorway?[9,11]:[4.8*near,6.6*near])box(ribbon,406,x,.99,.085,2.05,.085)
+ const label=s.title
+ box(lettering(label,s.code+'   ·   '+(s.motorway?'Autobahn':s.region.name),s.region.sign),406,s.motorway?10:5.73,2.16,3.45,1.15,.095)
+ for(const x of s.motorway?[9,11]:[4.8,6.6])box(ribbon,406,x,.99,.085,2.05,.085)
 }

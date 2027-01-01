@@ -2,7 +2,7 @@
 export const leg=50400
 // Character of a country: sea (coast on the left), flat (no tunnels or passes),
 // hills (height of the ridges beside the road), warm (Mediterranean planting),
-// leafy (broadleaf woods), dry (passes of bare rock), left (left-hand traffic).
+// leafy (broadleaf woods), dry (passes of bare rock). Traffic keeps right everywhere.
 export const countries=[
  {code:'CH',name:'Swiss Alps',rise:1,bend:1,sign:'#205c45',labels:'Brienzersee Giessbach Haslital Guttannen Handegg Grimselpass Totensee Gletsch Oberwald Goms'},
  {code:'AT',name:'Tyrol',rise:1.13,bend:1.07,sign:'#20558c',labels:'Achensee Karwendel Inntal Innsbruck Landeck Arlberg Silvretta Paznaun Bregenzerwald Feldkirch'},
@@ -10,7 +10,7 @@ export const countries=[
  {code:'FR',flat:true,sea:true,warm:true,name:'Provence and the Riviera',rise:.58,bend:.89,sign:'#235b48',labels:'Cassis Estérel Valensole Grasse Verdon Turini Sainte-Croix Luberon Maures Menton'},
  {code:'IT',sea:true,warm:true,name:'Amalfi and the Dolomites',rise:.91,bend:1.15,sign:'#1c5f47',labels:'Amalfi Ravello Toscana Positano Gardesana Dolomiti Misurina Sella Cadore Bolzano'},
  {code:'NO',sea:true,name:'Norwegian fjords',rise:1.26,bend:1.05,sign:'#244d75',labels:'Geiranger Norddal Eidsdal Valldal Gudbrandsjuvet Trollstigen Djupvatnet Romsdal Rødven Åndalsnes'},
- {code:'GB',flat:true,hills:24,leafy:true,left:true,crops:[0xa9a13c,0x7f9448],name:'England · Lake District',rise:.44,bend:1.02,sign:'#1d5c3c',labels:'Windermere Grizedale Buttermere Ambleside Ullswater Kirkstone Wastwater Borrowdale Whinlatter Keswick'},
+ {code:'GB',flat:true,hills:24,leafy:true,crops:[0xa9a13c,0x7f9448],name:'England · Lake District',rise:.44,bend:1.02,sign:'#1d5c3c',labels:'Windermere Grizedale Buttermere Ambleside Ullswater Kirkstone Wastwater Borrowdale Whinlatter Keswick'},
  {code:'BE',flat:true,hills:11,leafy:true,motorway:true,crops:[0xb7a24e,0x8f9a4a],name:'Belgium · Ardennes',rise:.33,bend:.8,sign:'#24559a',labels:'Robertville Ardennes Condroz Durbuy Semois Hautes-Fagnes Bütgenbach Famenne Saint-Hubert Bouillon'},
  {code:'NL',flat:true,hills:1.2,low:true,leafy:true,motorway:true,crops:[0xc9302c,0xe9c22f,0xd9698f,0x7c3f8f,0xe8792b,0xe9e1e4],name:'Netherlands · Tulips and windmills',rise:.035,bend:.38,sign:'#1f4f9c',labels:'IJsselmeer Veluwe Bollenstreek Giethoorn Kinderdijk Zaanstreek Markermeer Beemster Heuvelrug Volendam'},
  {code:'HU',flat:true,hills:6,low:true,leafy:true,crops:[0xe0b021,0xd3a11f,0x8a9446],name:'Hungary · Balaton and the Puszta',rise:.15,bend:.6,sign:'#1f5b8f',labels:'Balaton Bakony Hortobágy Tihany Dunakanyar Mátra Tisza Kiskunság Bükk Hollókő'},

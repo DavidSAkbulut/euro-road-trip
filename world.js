@@ -885,8 +885,7 @@ function render3(){
  if(highway)window.laneAim=1.75+3.67*smooth((abs(wrap(d))-30)/80)
  const alpine=window.region3===7?stage(-d):null
  if(!highway&&alpine){
-  // Left-hand traffic where the country has it; the kerb or rail is at 4 metres.
-  if(alpine.region.left)window.laneAim=-1.75
+  // The kerb or rail is at 4 metres.
   window.laneBounds=[-3.15,3.15]
  }
  window.roadEdge=highway||alpine&&(alpine.bridge||alpine.lake||alpine.pass||alpine.tunnel||alpine.id===7)?'rail':'verge'
@@ -942,8 +941,8 @@ function render3(){
   lamp.angle=beam===2?.22:.41
  }
  window.passBy=0
- const v=speed/3.6,keep=alpine?.region.left?-1:1
- for(const hit of crowd.step(dt,{v,vl:v*Math.sin(motion.slip),lane,length:bodies[index].userData.length||4.4,mass:chassis[car].mass,grip:1-.26*rain-.54*snow,ghost:!!corner,oncoming:-1.85*keep}))motion.strike(hit)
+ const v=speed/3.6
+ for(const hit of crowd.step(dt,{v,vl:v*Math.sin(motion.slip),lane,length:bodies[index].userData.length||4.4,mass:chassis[car].mass,grip:1-.26*rain-.54*snow,ghost:!!corner}))motion.strike(hit)
  for(let i=0;i<traffic.length;i++){
   const other=traffic[i],state=crowd.cars[i]
   if(!state){other.visible=false;continue}
@@ -1163,7 +1162,7 @@ async function init(){
  function startRoute(i,metres){
   jumpSky=true
   sign=-1;axis=0;base=i===7?alpineBase:0;d=i===7?-metres:-span*i-41;corner=null;selectTurn(0)
-  crowd.reset();motion.reset();window.turnLimit=Infinity;heading.set(0,0,-1);lane=i===7&&stage(metres).region.left?-1.77:1.77;window.region3=i
+  crowd.reset();motion.reset();window.turnLimit=Infinity;heading.set(0,0,-1);lane=1.77;window.region3=i
   window.cruiseCap=95;chooseRoute([0,4,3,1,1,2,4,1][i])
   heading.copy(pose(2).sub(pose(-2)).normalize())
  }

@@ -63,17 +63,15 @@ function drive(car,cars,player,dt){
  }
  if(blocked)return {...car,u:towards(car.u,3.2,3*dt),vl:0,yaw:car.yaw*Math.exp(-dt*3),spin:0}
  const wanted=-Math.min(CRUISE,Math.sqrt(2*4*Math.max(0,room-3)))
- return {...car,u:towards(car.u,wanted,(wanted>car.u?7.5*player.grip:2.2)*dt),lane:towards(car.lane,player.oncoming??-KEEP,.5*dt),vl:0,yaw:car.yaw*Math.exp(-dt*3),spin:0}
+ return {...car,u:towards(car.u,wanted,(wanted>car.u?7.5*player.grip:2.2)*dt),lane:towards(car.lane,-KEEP,.5*dt),vl:0,yaw:car.yaw*Math.exp(-dt*3),spin:0}
 }
 
 export function createTraffic(count=LOOP/SPACING){
- const start=(lane,nearest=LOOP-24-(count-1)*SPACING)=>Array.from({length:count},(_,i)=>fresh(nearest+i*SPACING,lane))
- let cars=start(),side=-KEEP
+ const nearest=LOOP-24-(count-1)*SPACING,start=()=>Array.from({length:count},(_,i)=>fresh(nearest+i*SPACING))
+ let cars=start()
  // Advance the traffic; returns the impacts felt by the driver's car.
  function step(dt,player){
   const hits=[]
-  // Left-hand traffic begins beyond the border, never in the driver's face.
-  if(player.oncoming&&player.oncoming!==side){side=player.oncoming;cars=start(side,150)}
   let me={...player}
   for(let left=Math.min(dt,.25);left>1e-6;){
    const h=Math.min(1/120,left);left-=h
@@ -94,12 +92,12 @@ export function createTraffic(count=LOOP/SPACING){
     const cleared=car.still>CLEAR_AFTER||car.still>5&&car.gap>0&&car.gap<9&&me.v<2
     if(car.gap>-24&&!cleared)return car
     const last=Math.max(...cars.filter(c=>c!==car).map(c=>c.gap),0)
-    return fresh(Math.max(LOOP-24,last+SPACING),side)
+    return fresh(Math.max(LOOP-24,last+SPACING))
    })
   }
   return hits
  }
  // The nearest wreck the automatic driver has to steer around.
  const obstacle=(lane,reach=70)=>cars.filter(c=>c.wreck&&c.gap>2&&c.gap<reach).sort((a,b)=>a.gap-b.gap)[0]||null
- return {step,obstacle,reset(){cars=start(side)},get cars(){return cars}}
+ return {step,obstacle,reset(){cars=start()},get cars(){return cars}}
 }
